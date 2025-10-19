@@ -1,0 +1,26 @@
+{
+  "header": {
+    "analyze": "Analizar Contenido",
+    "dashboard": "Dashboard",
+    "humanVerification": "Verificación Humana",
+    "myProfile": "Mi Perfil"
+  },
+  "auth": {
+    "register": {
+      "bubble_title": "¡Únete a la lucha!",
+      "bubble_content": "Ayúdame a combatir la desinformación y crear un internet más seguro para todos.",
+      "form_title": "¡A camellar contra las noticias falsas!",
+      "submit_button": "¡Vamos pa'dentro!",
+      "switch_prompt": "¿Ya eres miembro?",
+      "switch_link": "Inicia sesión"
+    },
+    "login": {
+      "bubble_title": "¡Kiubo! Soy Botilito",
+      "bubble_content": "Un ex-agente digital de una granja de bots. Me escapé para venirme al bando de los que luchan contra la desinformación.",
+      "form_title": "¿Me acompañas?",
+      "submit_button": "¡Pa' dentro!",
+      "switch_prompt": "¿No eres miembro?",
+      "switch_link": "Regístrate ahora"
+    }
+  }
+}

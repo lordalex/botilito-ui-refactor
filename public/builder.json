@@ -1,0 +1,24 @@
+{
+    "authFlows": {
+        "loginFlow": {
+            "baseModel": "perfiles_usuario",
+            "view": "loginView"
+        },
+        "registerFlow": {
+            "baseModel": "perfiles_usuario",
+            "view": "registerView"
+        },
+        "profileCompletionFlow": {
+            "baseModel": "perfiles_usuario",
+            "view": "profileCompletionView"
+        },
+        "ingestFlow": {
+            "baseModel": "PeticionIngesta",
+            "view": "ingestView"
+        },
+        "analysisDetailFlow": {
+            "baseModel": "analysis_results",
+            "view": "analysisDetailView"
+        }
+    }
+}

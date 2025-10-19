@@ -1,0 +1,20 @@
+{
+    "views": {
+        "ingestView": {
+            "formClassName": "space-y-6"
+        },
+        "authView": { "formClassName": "space-y-4" },
+        "loginView": { "formClassName": "space-y-4" },
+        "registerView": { "formClassName": "space-y-4" },
+        "profileCompletionView": { "formClassName": "space-y-4" },
+        "analysisDetailView": {
+            "formClassName": "p-0 shadow-none border-none bg-transparent",
+            "fieldOverrides": {
+                "banner": { "displayAs": "banner", "order": 1 },
+                "title": { "displayAs": "section", "renderType": "title", "label": "Titular de la noticia:", "order": 2 },
+                "summary": { "displayAs": "section", "renderType": "paragraph", "label": "Contenido analizado:", "order": 3 },
+                "metadata.classification_labels": { "displayAs": "chip-accordion", "label": "Clasificaciones de IA:", "order": 4 }
+            }
+        }
+    }
+}

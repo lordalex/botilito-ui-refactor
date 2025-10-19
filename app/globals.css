@@ -1,26 +1,71 @@
-@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;500&display=swap');
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: 55 100% 96%; /* #FFFBEB - Page background */
+    --foreground: 0 0% 0%;
+    --card: 255 100% 100%; /* #FFFFFF - Component background */
+    --card-foreground: 0 0% 0%;
+    --popover: 255 100% 100%;
+    --popover-foreground: 0 0% 0%;
+    --primary: 51 100% 50%; /* #ffda00 */
+    --primary-foreground: 0 0% 0%;
+    --secondary: 53 100% 74%; /* #ffe97a */
+    --secondary-foreground: 0 0% 0%;
+    --muted: 255 100% 100%; /* White, for muted backgrounds inside cards */
+    --muted-foreground: 220 9% 45%; /* #6b7280 */
+    --accent: 53 100% 74%; /* #ffe97a */
+    --accent-foreground: 0 0% 0%;
+    --destructive: 0 84% 60%; /* #ef4444 */
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 0% / 0.1;
+    --input: 220 13% 91%; /* #e5e7eb */
+    --ring: 51 100% 50%; /* #ffda00 */
+    --radius: 0.625rem; /* 10px */
+  }
+ 
+  .dark {
+    --background: 0 0% 8%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 11%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 11%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 51 100% 50%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 0 0% 25%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 63%;
+    --accent: 0 0% 15%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 9 70% 54%;
+    --destructive-foreground: 9 84% 98%;
+    --border: 0 0% 15%;
+    --input: 0 0% 15%;
+    --ring: 51 100% 50%;
   }
 }
+ 
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground; /* Now correctly points to the yellow-ish background */
+    font-family: 'Lexend', sans-serif;
+  }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* Base typography from figma-design with correct weights */
+  h1, h2, h3, h4 { @apply font-medium; }
+  h1 { @apply text-2xl; }
+  h2 { @apply text-xl; }
+  h3 { @apply text-lg; }
+  h4 { @apply text-base; }
+  p, label, button, input { @apply text-base font-normal; }
+  label, button { @apply font-medium; }
 }

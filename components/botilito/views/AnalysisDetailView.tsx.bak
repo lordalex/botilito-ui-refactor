@@ -1,0 +1,2 @@
+"use client";
+export default function AnalysisDetailView(props: any) { return <div>Analysis Detail View Placeholder</div>; }
