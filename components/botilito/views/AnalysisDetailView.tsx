@@ -3,14 +3,13 @@ import BotilitoRobot from "@/components/BotilitoRobot";
 import type { AnalysisJob } from "@/types/botilito";
 import { Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import ResultsPage from "./ResultsPage";
+import ResultsPage from "./ResultsPage"; // Import the new detailed results page
 
 interface AnalysisDetailViewProps {
   job: AnalysisJob | null;
   onNewAnalysis: () => void;
 }
 
-// This component is now simple again. It just displays the state passed via props.
 export default function AnalysisDetailView({ job, onNewAnalysis }: AnalysisDetailViewProps) {
   if (!job) {
     return (
@@ -50,8 +49,9 @@ export default function AnalysisDetailView({ job, onNewAnalysis }: AnalysisDetai
     );
   }
 
+  // If completed, render the new detailed ResultsPage component
   if (job.status === 'completed' && job.result) {
-    return <ResultsPage response={job.result} />;
+    return <ResultsPage response={job.result} onNewAnalysis={onNewAnalysis} />;
   }
   
   return (

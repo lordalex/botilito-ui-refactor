@@ -1,10 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useMessages } from '@/components/MessageProvider';
 import { useConfig } from "@/components/ConfigProvider";
 import { Link as LinkIcon, FileText, Image as ImageIcon, Video, Mic as AudioIcon, Send, Plus, Loader2, Share2 } from "lucide-react";
@@ -20,25 +20,19 @@ interface AnalysisViewProps {
 }
 
 const vectorOptions = [
-    { value: 'WhatsApp', label: 'WhatsApp' }, { value: 'Facebook', label: 'Facebook' }, { value: 'Twitter/X', label: 'Twitter/X' }, { value: 'Instagram', label: 'Instagram' }, { value: 'TikTok', label: 'TikTok' }, { value: 'Email', label: 'Correo electrónico' }, { value: 'Otro', label: 'Otra plataforma digital' }
+    { value: 'WhatsApp', label: 'WhatsApp' }, { value: 'Facebook', label: 'Facebook' }, { value: 'Twitter/X', label: 'Twitter/X' }, { value: 'Instagram', label: 'Instagram' }, { value: 'TikTok', label: 'TikTok' }, { value: 'Email', label: 'Correo electrónico' }, { value: 'Otra plataforma digital', label: 'Otra plataforma digital' }
 ];
 
 export default function AnalysisView({ onStartAnalysis }: AnalysisViewProps) {
   const { messages } = useMessages();
-  const { stylesConfig } = useConfig();
   const { toast } = useToast();
-  const [selectedType, setSelectedType] = useState<ContentType>('Enlaces');
   const [universalInput, setUniversalInput] = useState("");
   const [transmissionVector, setTransmissionVector] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleInputChange = (value: string) => {
     setUniversalInput(value);
-    if (urlRegex.test(value)) {
-      if (selectedType !== 'Enlaces') setSelectedType('Enlaces');
-    } else {
-      if (selectedType === 'Enlaces' && value.trim().length > 0) setSelectedType('Texto');
-    }
   };
   
   const handleButtonClick = async () => {
@@ -48,28 +42,25 @@ export default function AnalysisView({ onStartAnalysis }: AnalysisViewProps) {
         return;
     }
     if (!isUrl && !transmissionVector) {
-        toast({ variant: "destructive", title: "Datos incompletos", description: "Por favor, selecciona un vector de transmisión." });
+        toast({ variant: "destructive", title: "Datos incompletos", description: "Por favor, selecciona un vector de transmisión para analizar texto." });
         return;
     }
 
     const submissionType = isUrl ? 'Enlaces' : 'Texto';
-    if (submissionType === 'Enlaces' || submissionType === 'Texto') {
-        setIsProcessing(true);
-        try {
-            onStartAnalysis({
-                type: submissionType,
-                content: universalInput,
-                transmissionVector: isUrl ? "URL" : transmissionVector,
-            });
-            setUniversalInput("");
-            setTransmissionVector("");
-        } catch (error: any) {
-            toast({ variant: "destructive", title: "Error", description: error.message });
-        } finally {
-            setIsProcessing(false);
-        }
-    } else {
-        toast({ variant: "destructive", title: "Función no implementada", description: `El análisis para '${selectedType}' aún no está disponible.` });
+    
+    setIsProcessing(true);
+    try {
+        await onStartAnalysis({
+            type: submissionType,
+            content: universalInput,
+            transmissionVector: isUrl ? undefined : transmissionVector,
+        });
+        setUniversalInput("");
+        setTransmissionVector("");
+    } catch (error: any) {
+        toast({ variant: "destructive", title: "Error", description: error.message });
+    } finally {
+        setIsProcessing(false);
     }
   };
 
@@ -77,22 +68,22 @@ export default function AnalysisView({ onStartAnalysis }: AnalysisViewProps) {
     { name: 'Enlaces', icon: LinkIcon }, { name: 'Texto', icon: FileText }, { name: 'Imágenes', icon: ImageIcon }, { name: 'Videos', icon: Video }, { name: 'Audios', icon: AudioIcon },
   ];
   
-  const robotImageSrc = stylesConfig?.analysisView?.robotImageSrc || "/assets/botilito_analisis.png";
   const isUrlDetected = urlRegex.test(universalInput);
 
   return (
     <div className="container mx-auto max-w-4xl py-12 px-4 space-y-6">
-      <Card className="p-2 border-2 border-gray-200 shadow-xl">
-        <CardHeader className="p-8 pb-4">
-          <CardTitle className="text-center text-3xl font-bold text-black">
+      <Card className="p-2 border-2 border-gray-200 dark:border-gray-800 shadow-xl overflow-hidden">
+        <CardHeader className="p-6 md:p-8 pb-4">
+          <CardTitle className="text-center text-2xl md:text-3xl font-bold text-black dark:text-white">
             {messages?.mainPage?.title || "¡Ajá! ¿Listos para diagnosticar juntos lo que se esconde detrás de lo evidente?"}
           </CardTitle>
         </CardHeader>
-        <CardContent className="p-8">
-          <div className="bg-secondary rounded-2xl p-6 md:p-8 space-y-6">
+        <CardContent className="p-6 md:p-8 pt-0">
+          <div className="bg-secondary rounded-2xl p-6 space-y-6 border border-black/5">
             <div className="bg-primary/50 border-2 border-primary rounded-xl p-4 flex flex-col md:flex-row items-center gap-4">
               <div className="relative w-24 h-24 flex-shrink-0">
-                <Image src={robotImageSrc} alt="Botilito" fill className="object-contain" priority sizes="96px" />
+                {/* NOTE: Replaced figma:asset with a path to public/assets */}
+                <Image src="/assets/botilito-character.png" alt="Botilito Analizando" fill className="object-contain" priority sizes="96px" />
               </div>
               <div className="flex-1 text-center md:text-left">
                 <h3 className="font-bold text-black mb-2">
@@ -111,36 +102,41 @@ export default function AnalysisView({ onStartAnalysis }: AnalysisViewProps) {
                 </div>
               </div>
             </div>
+            
             <p className="text-base text-black text-center font-medium">
               Arrastra y suelta o pega tu contenido aquí
             </p>
+
             <div className="relative">
-              <div className="absolute left-3 top-1/2 -translate-y-1/2 p-1.5 pointer-events-none">
-                <Plus className="h-5 w-5 text-gray-400" />
-              </div>
-              <Textarea
-                placeholder="Pega aquí una URL, texto sospechoso, o escribe lo que quieras analizar..."
-                value={universalInput}
-                onChange={(e) => handleInputChange(e.target.value)}
-                className="w-full bg-white border-2 border-gray-300 rounded-lg h-14 p-4 pl-12 pr-4 text-base focus-visible:ring-2 focus-visible:ring-primary resize-none flex items-center placeholder:text-gray-500"
-                rows={1}
-              />
+                <div className="absolute left-3 top-1/2 -translate-y-1/2">
+                    <Button size="icon" variant="ghost" className="h-8 w-8 rounded-full" onClick={() => fileInputRef.current?.click()}>
+                        <Plus className="h-5 w-5 text-gray-500" />
+                    </Button>
+                    <input type="file" ref={fileInputRef} className="hidden" />
+                </div>
+                <Textarea
+                    placeholder="Pega aquí una URL, texto sospechoso, o escribe lo que quieras analizar..."
+                    value={universalInput}
+                    onChange={(e) => handleInputChange(e.target.value)}
+                    className="w-full bg-white border-2 border-gray-300 rounded-lg h-14 p-4 pl-14 pr-4 text-base focus-visible:ring-2 focus-visible:ring-primary resize-none flex items-center placeholder:text-gray-500"
+                    rows={1}
+                />
             </div>
           </div>
         </CardContent>
       </Card>
       
       {!isUrlDetected && (
-          <Card className="border-2 border-gray-200 shadow-xl animate-in fade-in slide-in-from-top-4">
-              <CardContent className="p-8">
+          <Card className="border-2 border-gray-200 dark:border-gray-800 shadow-xl animate-in fade-in slide-in-from-top-4">
+              <CardContent className="p-6 md:p-8">
                 <div className="flex items-start gap-3 mb-4">
-                  <Share2 className="h-5 w-5 text-black mt-1 flex-shrink-0" />
+                  <Share2 className="h-5 w-5 text-black dark:text-white mt-1 flex-shrink-0" />
                   <div>
-                    <h3 className="font-medium text-black">
+                    <h3 className="font-medium text-black dark:text-white">
                       Vector de Transmisión
                     </h3>
-                    <p className="text-sm text-gray-600">
-                      ¿Por dónde recibiste este contenido? Esta información nos ayuda a rastrear las rutas epidemiológicas de la desinformación.
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      ¿Por dónde recibiste este contenido? Esta información nos ayuda a rastrear las rutas epidemiológicas.
                     </p>
                   </div>
                 </div>
@@ -165,7 +161,7 @@ export default function AnalysisView({ onStartAnalysis }: AnalysisViewProps) {
             size="lg"
             onClick={handleButtonClick}
             disabled={isProcessing || !universalInput.trim() || (!isUrlDetected && !transmissionVector)}
-            className="bg-primary text-black hover:bg-primary/80 font-bold text-base py-3 px-6"
+            className="bg-primary text-black hover:bg-primary/80 font-bold text-base py-3 px-6 h-auto shadow-lg"
           >
             {isProcessing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
             {isProcessing ? "Analizando..." : "Iniciar Diagnóstico"}
