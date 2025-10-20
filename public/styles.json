@@ -5,12 +5,12 @@
     "innerWhiteBox": "bg-white dark:bg-background border"
   },
   "header": {
-    "botilitoLogoSrc": "/assets/8604399dafdf4284ef499af970e8af43ff13e21b.png"
+    "botilitoLogoSrc": "./assets/botilio-logo-header.png",
   },
   "analysisView": {
-    "robotImageSrc": "/assets/e27a276e6ff0e187a67cf54678c265c1c38adbf7.png"
+    "robotImageSrc": "./assets/botilito_analisis.png"
   },
   "authView": {
-     "botilitoCharacterSrc": "/assets/ce81bb4aba8c9f36807cd145a086a12ce7f876dc.png"
+     "botilitoCharacterSrc": "./assets/ce81bb4aba8c9f36807cd145a086a12ce7f876dc.png"
   }
 }

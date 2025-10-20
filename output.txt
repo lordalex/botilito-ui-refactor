@@ -1,7 +1,7 @@
 .*.ts.?
 .*/node_modules
 Found file: ./app/globals.css
-@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;500&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -9,48 +9,48 @@ Found file: ./app/globals.css
 
 @layer base {
   :root {
-    --background: #FFFFFF; /* Figma's pure white for cards */
-    --foreground: #000000;
-    --card: #FFFFFF;
-    --card-foreground: #000000;
-    --popover: #FFFFFF;
-    --popover-foreground: #000000;
-    --primary: #FFDA00;
-    --primary-foreground: #000000;
-    --secondary: #FFE97A;
-    --secondary-foreground: #000000;
-    --muted: #FFFBEB; /* The light yellow page background */
-    --muted-foreground: #6B7280;
-    --accent: #FFFBEB;
-    --accent-foreground: #000000;
-    --destructive: #EF4444;
-    --destructive-foreground: #FFFFFF;
-    --border: #E5E7EB;
-    --input: #E5E7EB;
-    --ring: #FFDA00;
-    --radius: 0.75rem;
+    --background: 55 100% 96%; /* #FFFBEB - Page background */
+    --foreground: 0 0% 0%;
+    --card: 255 100% 100%; /* #FFFFFF - Component background */
+    --card-foreground: 0 0% 0%;
+    --popover: 255 100% 100%;
+    --popover-foreground: 0 0% 0%;
+    --primary: 51 100% 50%; /* #ffda00 */
+    --primary-foreground: 0 0% 0%;
+    --secondary: 53 100% 74%; /* #ffe97a */
+    --secondary-foreground: 0 0% 0%;
+    --muted: 255 100% 100%; /* White, for muted backgrounds inside cards */
+    --muted-foreground: 220 9% 45%; /* #6b7280 */
+    --accent: 53 100% 74%; /* #ffe97a */
+    --accent-foreground: 0 0% 0%;
+    --destructive: 0 84% 60%; /* #ef4444 */
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 0% / 0.1;
+    --input: 220 13% 91%; /* #e5e7eb */
+    --ring: 51 100% 50%; /* #ffda00 */
+    --radius: 0.625rem; /* 10px */
   }
  
   .dark {
-    --background: #0a0a0a;
-    --foreground: #fafafa;
-    --card: #1c1c1c;
-    --card-foreground: #fafafa;
-    --popover: #1c1c1c;
-    --popover-foreground: #fafafa;
-    --primary: #ffda00;
-    --primary-foreground: #000000;
-    --secondary: #3f3f46;
-    --secondary-foreground: #fafafa;
-    --muted: #27272a;
-    --muted-foreground: #a1a1aa;
-    --accent: #3f3f46;
-    --accent-foreground: #fafafa;
-    --destructive: #ef4444;
-    --destructive-foreground: #fafafa;
-    --border: #27272a;
-    --input: #27272a;
-    --ring: #ffda00;
+    --background: 0 0% 8%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 11%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 11%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 51 100% 50%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 0 0% 25%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 63%;
+    --accent: 0 0% 15%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 9 70% 54%;
+    --destructive-foreground: 9 84% 98%;
+    --border: 0 0% 15%;
+    --input: 0 0% 15%;
+    --ring: 51 100% 50%;
   }
 }
  
@@ -59,9 +59,40 @@ Found file: ./app/globals.css
     @apply border-border;
   }
   body {
-    @apply bg-muted text-foreground; /* Use muted as the main page background */
+    @apply bg-background text-foreground; /* Now correctly points to the yellow-ish background */
     font-family: 'Lexend', sans-serif;
   }
+
+  /* Base typography from figma-design with correct weights */
+  h1, h2, h3, h4 { @apply font-medium; }
+  h1 { @apply text-2xl; }
+  h2 { @apply text-xl; }
+  h3 { @apply text-lg; }
+  h4 { @apply text-base; }
+  p, label, button, input { @apply text-base font-normal; }
+  label, button { @apply font-medium; }
+}
+-----------------------------
+Found file: ./app/ClientLoader.tsx
+"use client";
+
+import dynamic from 'next/dynamic';
+import { Loader2 } from 'lucide-react';
+
+// This component is a Client Component.
+// Its purpose is to correctly use the dynamic import with ssr: false.
+const ClientApp = dynamic(() => import('@/components/ClientApp'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center min-h-screen bg-background">
+      <Loader2 className="h-8 w-8 animate-spin" />
+      <span className="ml-4">Cargando Botilito...</span>
+    </div>
+  ),
+});
+
+export default function ClientLoader() {
+  return <ClientApp />;
 }
 -----------------------------
 Found file: ./app/loading.tsx
@@ -85,7 +116,7 @@ const lexend = Lexend({
   variable: '--font-lexend',
 });
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Botilito - Análisis de Contenido",
   description: "Herramienta de análisis de contenido y dinámicas sociales",
 };
@@ -112,71 +143,12 @@ export default function RootLayout({
 }
 -----------------------------
 Found file: ./app/page.tsx
-"use client";
-import AppShell from "@/components/botilito/AppShell";
-import { useAuth } from "@/components/AuthProvider";
-import { useMessages } from "@/components/MessageProvider";
-import { Loader2 } from "lucide-react";
-import AuthBuilder from "@/components/auth/AuthBuilder";
-import BotilitoRobot from '@/components/BotilitoRobot';
-import { Button } from '@/components/ui/button';
-import { useState } from 'react';
+import ClientLoader from './ClientLoader';
 
-function AppGate() {
-  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
-  const { isLoading: areMessagesLoading, messages } = useMessages();
-  const [view, setView] = useState<'login' | 'register'>('login');
-
-  if (isAuthLoading || areMessagesLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
-        <Loader2 className="h-8 w-8 animate-spin" />
-        <span className="ml-4">Cargando aplicación...</span>
-      </div>
-    );
-  }
-  
-  if (isAuthenticated) {
-    return <AppShell />;
-  } 
-  
-  const authMessages = messages?.auth || {};
-  const currentMessages = view === 'login' ? authMessages.login : authMessages.register;
-  const oppositeView = view === 'login' ? 'register' : 'login';
-  const oppositeMessages = oppositeView === 'login' ? authMessages.login : authMessages.register;
-
-  return (
-    <div className="min-h-screen bg-primary/20 dark:bg-background flex items-center justify-center p-4">
-      <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center">
-          <div className="hidden md:flex flex-col items-center text-center">
-              <BotilitoRobot status="idle" />
-              <div className="mt-4 bg-card border rounded-lg p-6 relative shadow-lg">
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-6 h-6 bg-card border-l border-t transform rotate-45"></div>
-                  <h3 className="text-xl font-bold mb-2">{currentMessages?.bubble_title || '¡Kiubo! Soy Botilito'}</h3>
-                  <p className="text-muted-foreground">{currentMessages?.bubble_content || 'Listo para analizar.'}</p>
-              </div>
-          </div>
-          <div className="bg-card p-8 rounded-xl border shadow-xl">
-              <AuthBuilder 
-                  workflowName={view === 'login' ? 'loginFlow' : 'registerFlow'}
-                  onSuccess={() => {}}
-              />
-              <div className="text-center mt-6 text-sm">
-                  <p>
-                      {oppositeMessages?.switch_prompt}{' '}
-                      <Button variant="link" className="p-0 h-auto font-semibold" onClick={() => setView(oppositeView)}>
-                          {oppositeMessages?.switch_link}
-                      </Button>
-                  </p>
-              </div>
-          </div>
-      </div>
-    </div>
-  );
-}
-
+// This is a Server Component. It renders the ClientLoader,
+// which in turn handles the client-side-only dynamic import.
 export default function PaginaDeEntrada() {
-  return <AppGate />;
+  return <ClientLoader />;
 }
 -----------------------------
 Found file: ./tailwind.config.ts
@@ -267,9 +239,10 @@ export default config
 Found file: ./next-env.d.ts
 /// <reference types="next" />
 /// <reference types="next/image-types/global" />
+/// <reference path="./.next/types/routes.d.ts" />
 
 // NOTE: This file should not be edited
-// see https://nextjs.org/docs/basic-features/typescript for more information.
+// see https://nextjs.org/docs/app/api-reference/config/typescript for more information.
 -----------------------------
 Found file: ./public/styles.json
 {
@@ -279,10 +252,13 @@ Found file: ./public/styles.json
     "innerWhiteBox": "bg-white dark:bg-background border"
   },
   "header": {
-    "botilitoLogoSrc": "/assets/body_come_on_1.png"
+    "botilitoLogoSrc": "./assets/botilio-logo-header.png",
   },
   "analysisView": {
-    "robotImageSrc": "/assets/body_come_on_1.png"
+    "robotImageSrc": "./assets/botilito_analisis.png"
+  },
+  "authView": {
+     "botilitoCharacterSrc": "./assets/ce81bb4aba8c9f36807cd145a086a12ce7f876dc.png"
   }
 }
 -----------------------------
@@ -311,6 +287,10 @@ Found file: ./public/messages.json
       "switch_prompt": "¿No eres miembro?",
       "switch_link": "Regístrate ahora"
     }
+  },
+  "humanVerification": {
+    "bannerTitle": "¡Ey parcero! Acá están los casos que necesitan ojo humano 👀",
+    "bannerSubtitle": "Ya hice mi tarea con la IA, pero ahora necesito que vos y tus colegas hagan el diagnóstico fino. ¡Entre todos le paramos bolas a la desinformación! 💪"
   }
 }
 -----------------------------
@@ -401,6 +381,66 @@ export async function generateContentHash(content: string): Promise<string> {
   const hashArray = Array.from(new Uint8Array(hashBuffer));
   return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
 }
+-----------------------------
+Found file: ./lib/classification.ts
+import { XCircle, AlertTriangle, Wand2, HelpCircle, FileWarning } from 'lucide-react';
+import type { ElementType } from 'react';
+
+export interface ClassificationLabel {
+  id: string;
+  index: number;
+  label: string;
+  icon: ElementType;
+  colorClasses: string;
+  description: string;
+}
+
+// This is now the single source of truth for all classification labels.
+export const CLASSIFICATION_LABELS: ClassificationLabel[] = [
+  {
+    id: 'Falso',
+    index: 0,
+    label: 'Falso',
+    icon: XCircle,
+    colorClasses: 'bg-red-500 text-white',
+    description: 'Información completamente falsa sin sustento verificable.',
+  },
+  {
+    id: 'Sensacionalista',
+    index: 1,
+    label: 'Sensacionalista',
+    icon: AlertTriangle,
+    colorClasses: 'bg-orange-500 text-white',
+    description: 'Exagera o dramatiza para generar clics o emociones fuertes.',
+  },
+  {
+    id: 'Manipulado',
+    index: 2,
+    label: 'Manipulado',
+    icon: Wand2,
+    colorClasses: 'bg-purple-600 text-white',
+    description: 'Contenido editado o alterado para cambiar su significado original.',
+  },
+  {
+    id: 'Engañoso',
+    index: 3,
+    label: 'Engañoso',
+    icon: FileWarning,
+    colorClasses: 'bg-yellow-500 text-white',
+    description: 'Mezcla hechos reales con interpretaciones falsas o exageradas.',
+  },
+];
+
+// Create maps for quick lookups
+export const LABEL_BY_ID = CLASSIFICATION_LABELS.reduce((acc, label) => {
+  acc[label.id] = label;
+  return acc;
+}, {} as Record<string, ClassificationLabel>);
+
+export const LABEL_BY_INDEX = CLASSIFICATION_LABELS.reduce((acc, label) => {
+  acc[label.index] = label;
+  return acc;
+}, {} as Record<number, ClassificationLabel>);
 -----------------------------
 Found file: ./lib/apiService.ts
 import type { Session } from '@supabase/auth-helpers-nextjs';
@@ -689,7 +729,7 @@ import React, { createContext, useContext, useEffect, useState, ReactNode, useCa
 import { createClientComponentClient, type User, type Session } from '@supabase/auth-helpers-nextjs';
 import { useRouter } from 'next/navigation';
 import type { PerfilUsuario } from '@/lib/authService';
-import { useToast } from "@/hooks/use-toast"; // CORRECTED PATH
+import { useToast } from "@/hooks/use-toast";
 import { api } from '@/lib/apiService';
 import { supabase } from '@/lib/supabase';
 
@@ -736,20 +776,28 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    let isMounted = true;
+    const getInitialSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      setSession(session);
+      await fetchProfile(session);
+      setIsLoading(false);
+    };
+
+    // This check ensures data fetching only happens on the client
+    if (typeof window !== "undefined") {
+      getInitialSession();
+    }
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (_event, newSession) => {
-        if (isMounted) {
-          setSession(newSession);
+        setSession(newSession);
+        if (_event !== "INITIAL_SESSION") { // Avoid redundant fetch on initial load
           await fetchProfile(newSession);
-          if (_event === "INITIAL_SESSION") {
-            setIsLoading(false);
-          }
         }
       }
     );
+
     return () => {
-      isMounted = false;
       subscription.unsubscribe();
     };
   }, [fetchProfile]);
@@ -1104,6 +1152,125 @@ const AlertDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttrib
 ))
 AlertDescription.displayName = "AlertDescription"
 export { Alert, AlertTitle, AlertDescription }
+-----------------------------
+Found file: ./components/ui/pagination.tsx
+import * as React from "react"
+import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react"
+
+import { cn } from "@/lib/utils"
+import { ButtonProps, Button, buttonVariants } from "@/components/ui/button"
+
+const Pagination = ({ className, ...props }: React.ComponentProps<"nav">) => (
+  <nav
+    role="navigation"
+    aria-label="pagination"
+    className={cn("mx-auto flex w-full justify-center", className)}
+    {...props}
+  />
+)
+Pagination.displayName = "Pagination"
+
+const PaginationContent = React.forwardRef<
+  HTMLUListElement,
+  React.HTMLAttributes<HTMLUListElement>
+>(({ className, ...props }, ref) => (
+  <ul
+    ref={ref}
+    className={cn("flex flex-row items-center gap-1", className)}
+    {...props}
+  />
+))
+PaginationContent.displayName = "PaginationContent"
+
+const PaginationItem = React.forwardRef<
+  HTMLLIElement,
+  React.HTMLAttributes<HTMLLIElement>
+>(({ className, ...props }, ref) => (
+  <li ref={ref} className={cn("", className)} {...props} />
+))
+PaginationItem.displayName = "PaginationItem"
+
+type PaginationLinkProps = {
+  isActive?: boolean
+} & Pick<ButtonProps, "size"> &
+  React.ComponentProps<"a">
+
+const PaginationLink = ({
+  className,
+  isActive,
+  size = "icon",
+  ...props
+}: PaginationLinkProps) => (
+  <a
+    aria-current={isActive ? "page" : undefined}
+    className={cn(
+      buttonVariants({
+        variant: isActive ? "default" : "ghost",
+        size,
+      }),
+      className
+    )}
+    {...props}
+  />
+)
+PaginationLink.displayName = "PaginationLink"
+
+const PaginationPrevious = ({
+  className,
+  ...props
+}: React.ComponentProps<typeof PaginationLink>) => (
+  <PaginationLink
+    aria-label="Go to previous page"
+    size="default"
+    className={cn("gap-1 pl-2.5", className)}
+    {...props}
+  >
+    <ChevronLeft className="h-4 w-4" />
+    <span>Anterior</span>
+  </PaginationLink>
+)
+PaginationPrevious.displayName = "PaginationPrevious"
+
+const PaginationNext = ({
+  className,
+  ...props
+}: React.ComponentProps<typeof PaginationLink>) => (
+  <PaginationLink
+    aria-label="Go to next page"
+    size="default"
+    className={cn("gap-1 pr-2.5", className)}
+    {...props}
+  >
+    <span>Siguiente</span>
+    <ChevronRight className="h-4 w-4" />
+  </PaginationLink>
+)
+PaginationNext.displayName = "PaginationNext"
+
+const PaginationEllipsis = ({
+  className,
+  ...props
+}: React.ComponentProps<"span">) => (
+  <span
+    aria-hidden
+    className={cn("flex h-9 w-9 items-center justify-center", className)}
+    {...props}
+  >
+    <MoreHorizontal className="h-4 w-4" />
+    <span className="sr-only">More pages</span>
+  </span>
+)
+PaginationEllipsis.displayName = "PaginationEllipsis"
+
+export {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+}
 -----------------------------
 Found file: ./components/ui/table.tsx
 import * as React from "react"
@@ -1579,6 +1746,37 @@ ToastDescription.displayName = ToastPrimitives.Description.displayName
 export { ToastProvider, ToastViewport, Toast, ToastTitle, ToastDescription, ToastClose, ToastAction }
 export type { ToastProps, ToastActionElement } from "@radix-ui/react-toast";
 -----------------------------
+Found file: ./components/ui/checkbox.tsx
+"use client"
+import * as React from "react"
+import * as CheckboxPrimitive from "@radix-ui/react-checkbox"
+import { Check } from "lucide-react"
+
+import { cn } from "@/lib/utils"
+
+const Checkbox = React.forwardRef<
+  React.ElementRef<typeof CheckboxPrimitive.Root>,
+  React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>
+>(({ className, ...props }, ref) => (
+  <CheckboxPrimitive.Root
+    ref={ref}
+    className={cn(
+      "peer h-4 w-4 shrink-0 rounded-sm border border-primary ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
+      className
+    )}
+    {...props}
+  >
+    <CheckboxPrimitive.Indicator
+      className={cn("flex items-center justify-center text-current")}
+    >
+      <Check className="h-4 w-4" />
+    </CheckboxPrimitive.Indicator>
+  </CheckboxPrimitive.Root>
+))
+Checkbox.displayName = CheckboxPrimitive.Root.displayName
+
+export { Checkbox }
+-----------------------------
 Found file: ./components/providers.tsx
 "use client";
 import React, { type ReactNode } from 'react';
@@ -1589,6 +1787,7 @@ import { MessageProvider } from "@/components/MessageProvider";
 import { NotificationProvider } from "@/components/NotificationProvider";
 import { AuthProvider } from "@/components/AuthProvider";
 import { VoteTrackerProvider } from "@/components/VoteTrackerProvider";
+import { ClassificationProvider } from "@/components/ClassificationProvider"; // Ensure this is imported
 import { Toaster } from "@/components/ui/toaster";
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -1597,14 +1796,22 @@ export function Providers({ children }: { children: ReactNode }) {
       <MessageProvider>
         <NotificationProvider>
           <AuthProvider>
-            <VoteTrackerProvider>
-              <SchemaProvider>
-                <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
-                  {children}
-                  <Toaster />
-                </ThemeProvider>
-              </SchemaProvider>
-            </VoteTrackerProvider>
+            {/* 
+              The ClassificationProvider must wrap any component/hook that uses useClassification.
+              Since useVerificationData (used by HumanVerificationPage) uses it, and HumanVerificationPage
+              is a child of {children}, we place ClassificationProvider here.
+              It is inside AuthProvider so it can potentially access auth context if needed in the future.
+            */}
+            <ClassificationProvider>
+              <VoteTrackerProvider>
+                <SchemaProvider>
+                  <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+                    {children}
+                    <Toaster />
+                  </ThemeProvider>
+                </SchemaProvider>
+              </VoteTrackerProvider>
+            </ClassificationProvider>
           </AuthProvider>
         </NotificationProvider>
       </MessageProvider>
@@ -1655,6 +1862,72 @@ export const useSchema = (): SchemaContextType => {
     if (context === undefined) { throw new Error("useSchema must be used within a SchemaProvider."); }
     return context;
 };
+-----------------------------
+Found file: ./components/ClientApp.tsx
+"use client";
+import AppShell from "@/components/botilito/AppShell";
+import { useAuth } from "@/components/AuthProvider";
+import { useMessages } from "@/components/MessageProvider";
+import { Loader2 } from "lucide-react";
+import AuthBuilder from "@/components/auth/AuthBuilder";
+import { Button } from '@/components/ui/button';
+import { useState } from 'react';
+import Image from "next/image";
+
+export default function ClientApp() {
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
+  const { isLoading: areMessagesLoading, messages } = useMessages();
+  const [view, setView] = useState<'login' | 'register'>('login');
+
+  if (isAuthLoading || areMessagesLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <Loader2 className="h-8 w-8 animate-spin" />
+        <span className="ml-4">Cargando aplicación...</span>
+      </div>
+    );
+  }
+
+  if (isAuthenticated) {
+    return <AppShell />;
+  }
+
+  const authMessages = messages?.auth || {};
+  const currentMessages = view === 'login' ? authMessages.login : authMessages.register;
+  const oppositeView = view === 'login' ? 'register' : 'login';
+  const oppositeMessages = oppositeView === 'login' ? authMessages.login : authMessages.register;
+
+  return (
+    <div className="min-h-screen bg-primary/20 dark:bg-background flex items-center justify-center p-4">
+      <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center">
+          <div className="hidden md:flex flex-col items-center text-center">
+              <div className="relative w-72 h-[459px]">
+                <Image src="/assets/ce81bb4aba8c9f36807cd145a086a12ce7f876dc.png" alt="Botilito Character" layout="fill" objectFit="contain" priority sizes="288px" />
+              </div>
+              <div className="mt-4 bg-card border rounded-lg p-6 relative shadow-lg">
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-6 h-6 bg-card border-l border-t transform rotate-45"></div>
+                  <h3 className="text-xl font-bold mb-2">{currentMessages?.bubble_title || '¡Kiubo! Soy Botilito'}</h3>
+                  <p className="text-muted-foreground">{currentMessages?.bubble_content || 'Listo para analizar.'}</p>
+              </div>
+          </div>
+          <div className="bg-card p-8 rounded-xl border shadow-xl">
+              <AuthBuilder 
+                  workflowName={view === 'login' ? 'loginFlow' : 'registerFlow'}
+                  onSuccess={() => {}}
+              />
+              <div className="text-center mt-6 text-sm">
+                  <p>
+                      {oppositeMessages?.switch_prompt}{' '}
+                      <Button variant="link" className="p-0 h-auto font-semibold" onClick={() => setView(oppositeView)}>
+                          {oppositeMessages?.switch_link}
+                      </Button>
+                  </p>
+              </div>
+          </div>
+      </div>
+    </div>
+  );
+}
 -----------------------------
 Found file: ./components/ConfigProvider.tsx
 "use client";
@@ -2165,23 +2438,27 @@ Found file: ./components/botilito/results
 Found file: ./components/botilito/results/DiagnosisHeader.tsx
 "use client";
 import { Badge } from "@/components/ui/badge";
-import { FileText, User } from 'lucide-react';
-interface DiagnosisHeaderProps { response: any; }
+import { Stethoscope, User } from 'lucide-react';
+import type { FullAnalysisResponse } from "@/types/botilito";
+
+interface DiagnosisHeaderProps { response: FullAnalysisResponse; }
+
 export const DiagnosisHeader = ({ response }: DiagnosisHeaderProps) => (
     <div className="flex justify-between items-start gap-4">
         <div className="flex items-center gap-3">
-            <FileText className="h-6 w-6 text-gray-700" />
-            <h1 className="text-2xl font-bold">Diagnóstico Desinfodémico de Botilito</h1>
+            <Stethoscope className="h-6 w-6 text-muted-foreground" />
+            <h1 className="text-2xl">Diagnóstico Desinfodémico de Botilito</h1>
         </div>
-        <div className="text-right flex-shrink-0 border border-primary bg-primary/10 rounded-lg p-2 text-xs">
-             <Badge className="bg-primary text-primary-foreground font-mono text-sm mb-1 w-full justify-center">
-                Caso: {response.case_study?.case_id ? `T-FB-${response.case_study.case_id.substring(0, 8).toUpperCase()}` : 'N/A'}
+        <div className="text-right flex-shrink-0 border border-primary bg-primary/10 rounded-lg p-2 text-xs space-y-1">
+             <Badge className="bg-primary text-primary-foreground font-mono text-sm w-full justify-center">
+                Caso: {response?.case_study?.case_id || 'N/A'}
             </Badge>
-            <p className="text-muted-foreground mt-1">
-                {new Date(response.created_at).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' })}
+            <p className="text-muted-foreground">
+                {response?.created_at ? new Date(response.created_at).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' }) : 'Fecha no disponible'}
             </p>
-            <p className="text-muted-foreground flex items-center justify-end gap-1 mt-0.5">
-                <User className="h-3 w-3" /> Reportado por: Diego López
+            {/* The 'reported_by' field is not in the backend response, so we use a placeholder for now. */}
+            <p className="text-muted-foreground flex items-center justify-end gap-1">
+                <User className="h-3 w-3" /> Reportado por: {response?.metadata?.reported_by || 'Usuario Anónimo'}
             </p>
         </div>
     </div>
@@ -2190,44 +2467,71 @@ export const DiagnosisHeader = ({ response }: DiagnosisHeaderProps) => (
 Found file: ./components/botilito/results/AnalysisSection.tsx
 "use client";
 import { Button } from "@/components/ui/button";
-import { Facebook, Twitter, Linkedin, Download, Youtube, MessageSquare } from 'lucide-react';
-export const AnalysisSection = ({ response }: { response: any }) => (
-    <div className="space-y-6">
-        <div>
-            <h3 className="font-semibold mb-1">Titular de la noticia:</h3>
-            <div className="p-4 bg-secondary rounded-lg">
-                <p className="font-medium text-secondary-foreground">{response.title}</p>
+import { Badge } from "@/components/ui/badge";
+import { Facebook, Twitter, Linkedin, Download, Share2, ExternalLink } from 'lucide-react';
+import { WhatsAppIcon, TikTokIcon } from "@/components/PlatformIcons";
+import type { FullAnalysisResponse } from "@/types/botilito";
+
+const platformIcons: { [key: string]: React.ElementType } = {
+    'sms': WhatsAppIcon, // Using WhatsApp icon for SMS as a placeholder
+    'tiktok': TikTokIcon,
+    'otra plataforma digital': Share2,
+    'whatsapp': WhatsAppIcon,
+    'facebook': Facebook,
+    'twitter': Twitter,
+    'url': ExternalLink, // Added mapping for URL
+};
+
+export const AnalysisSection = ({ response }: { response: FullAnalysisResponse }) => {
+    const transmissionVectors = response?.metadata?.vectores_de_transmision || [];
+
+    return (
+        <div className="space-y-6">
+            <div>
+                <h3 className="mb-1 text-sm text-muted-foreground">Titular de la noticia:</h3>
+                <div className="p-4 bg-secondary rounded-lg">
+                    <p className="text-secondary-foreground font-medium">{response?.title || "No se encontró titular."}</p>
+                </div>
+            </div>
+            <div>
+                <h3 className="mb-1 text-sm text-muted-foreground">Contenido analizado:</h3>
+                <p className="text-sm text-foreground/80 leading-relaxed">{response?.summary || "No se encontró resumen."}</p>
+            </div>
+            {response?.metadata?.epidemiological_evaluation && (
+                <div>
+                    <h3 className="mb-1 text-sm text-muted-foreground">Evaluación epidemiológica:</h3>
+                    <p className="text-sm text-foreground/80 leading-relaxed">{response.metadata.epidemiological_evaluation}</p>
+                </div>
+            )}
+            {Array.isArray(transmissionVectors) && transmissionVectors.length > 0 && (
+                <div>
+                    <h3 className="mb-2 text-sm text-muted-foreground">Vectores de transmisión identificados:</h3>
+                    <div className="flex flex-wrap gap-2">
+                        {transmissionVectors.map((vector: string, index: number) => {
+                            const Icon = platformIcons[vector.toLowerCase()] || Share2;
+                            return (
+                                 <Badge key={index} variant="secondary" className="px-3 py-1.5 text-sm capitalize">
+                                    <Icon className="h-4 w-4 mr-2"/>
+                                    {vector}
+                                 </Badge>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
+            <div className="pt-6 border-t">
+                <h3 className="text-center mb-4">¡Vamos a inmunizar a todo el país! Comparte este diagnóstico en tus redes sociales.</h3>
+                <div className="flex flex-wrap justify-center gap-3">
+                    <Button size="icon" className="rounded-full bg-black text-white hover:bg-gray-800 h-12 w-12 shadow-md"><Twitter className="h-6 w-6"/></Button>
+                    <Button size="icon" className="rounded-full bg-green-500 text-white hover:bg-green-600 h-12 w-12 shadow-md"><WhatsAppIcon className="h-6 w-6"/></Button>
+                    <Button size="icon" className="rounded-full bg-blue-600 text-white hover:bg-blue-700 h-12 w-12 shadow-md"><Facebook className="h-6 w-6"/></Button>
+                    <Button size="icon" className="rounded-full bg-blue-800 text-white hover:bg-blue-900 h-12 w-12 shadow-md"><Linkedin className="h-6 w-6"/></Button>
+                    <Button className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-bold h-12 px-6 shadow-md"><Download className="mr-2 h-5 w-5"/> Descargar</Button>
+                </div>
             </div>
         </div>
-        <div>
-            <h3 className="font-semibold mb-1">Contenido analizado:</h3>
-            <p className="text-sm text-muted-foreground">{response.summary}</p>
-        </div>
-        <div>
-            <h3 className="font-semibold mb-1">Evaluación epidemiológica:</h3>
-            <p className="text-sm text-muted-foreground">{response.metadata?.epidemiological_evaluation || "El contenido presenta patrones epidemiológicos consistentes con desinformación médica. Alto riesgo de propagación exponencial debido a apelación emocional y falsa autoridad científica."}</p>
-        </div>
-        <div>
-            <h3 className="font-semibold mb-2">Vectores de transmisión identificados:</h3>
-            <div className="flex flex-wrap gap-2">
-                <Button className="bg-blue-600 hover:bg-blue-700 text-white rounded-full"><Facebook className="mr-2 h-4 w-4"/> Facebook</Button>
-                <Button className="bg-red-600 hover:bg-red-700 text-white rounded-full"><Youtube className="mr-2 h-4 w-4"/> YouTube</Button>
-                <Button className="bg-green-500 hover:bg-green-600 text-white rounded-full"><MessageSquare className="mr-2 h-4 w-4"/> WhatsApp</Button>
-                <Button className="bg-black hover:bg-gray-800 text-white rounded-full"><Twitter className="mr-2 h-4 w-4"/> Twitter/X</Button>
-            </div>
-        </div>
-        <div className="pt-6 border-t">
-            <h3 className="font-semibold text-center mb-4">¡Vamos a inmunizar a todo el país! Comparte este diagnóstico en tus redes sociales.</h3>
-            <div className="flex flex-wrap justify-center gap-3">
-                <Button size="icon" className="rounded-full bg-black text-white hover:bg-gray-800 h-12 w-12"><Twitter className="h-6 w-6"/></Button>
-                <Button size="icon" className="rounded-full bg-green-500 text-white hover:bg-green-600 h-12 w-12"><MessageSquare className="h-6 w-6"/></Button>
-                <Button size="icon" className="rounded-full bg-blue-600 text-white hover:bg-blue-700 h-12 w-12"><Facebook className="h-6 w-6"/></Button>
-                <Button size="icon" className="rounded-full bg-blue-800 text-white hover:bg-blue-900 h-12 w-12"><Linkedin className="h-6 w-6"/></Button>
-                <Button className="rounded-full bg-primary text-primary-foreground hover:bg-primary/80 font-bold h-12 px-6"><Download className="mr-2 h-5 w-5"/> Descargar</Button>
-            </div>
-        </div>
-    </div>
-);
+    );
+}
 -----------------------------
 Found file: ./components/botilito/results/ResultsBanner.tsx
 "use client";
@@ -2254,50 +2558,76 @@ Found file: ./components/botilito/results/ContentSnapshot.tsx
 "use client";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, XCircle, AlertTriangle, Image as ImageIcon } from 'lucide-react';
-interface ContentSnapshotProps { response: any; }
+import { Skeleton } from "@/components/ui/skeleton";
+import { ExternalLink, XCircle, AlertTriangle, Wand2, HelpCircle, Users } from 'lucide-react';
+import type { FullAnalysisResponse } from "@/types/botilito";
+
+interface ContentSnapshotProps { 
+    response: FullAnalysisResponse;
+    humanConsensusData: { [label: string]: number } | null;
+    isLoadingVotes: boolean;
+}
 
 const markerStyles: { [key: string]: { icon: React.ElementType, classes: string } } = {
     'Falso': { icon: XCircle, classes: 'bg-red-500 text-white' },
     'Sensacionalista': { icon: AlertTriangle, classes: 'bg-orange-500 text-white' },
-    'Manipulado': { icon: ImageIcon, classes: 'bg-purple-600 text-white' }
+    'Manipulado': { icon: Wand2, classes: 'bg-purple-600 text-white' }
 };
 
-export const ContentSnapshot = ({ response }: ContentSnapshotProps) => {
-    const labels = response.metadata?.classification_labels || {};
-    const labelEntries = Object.entries(labels).slice(0, 3);
+export const ContentSnapshot = ({ response, humanConsensusData, isLoadingVotes }: ContentSnapshotProps) => {
+    const aiLabels = response?.metadata?.classification_labels || {};
+    const labelEntries = Object.entries(aiLabels);
+
+    const getDisplayPercentage = (label: string, aiConfidence: number) => {
+        if (humanConsensusData && humanConsensusData[label] !== undefined) {
+            return { percentage: humanConsensusData[label], source: 'human' };
+        }
+        return { percentage: aiConfidence * 100, source: 'ai' };
+    };
 
     return (
-        <div className="space-y-4">
-            <h2 className="text-sm font-semibold text-muted-foreground">Captura de la noticia:</h2>
-            <div className="relative rounded-lg overflow-hidden border shadow-inner">
-                <Image src="/assets/news-placeholder.png" alt="Captura de noticia" width={1200} height={600} className="w-full h-auto object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
-                <div className="absolute bottom-4 left-4 right-4 flex items-center gap-2">
-                    {labelEntries.map(([label, confidence]) => {
-                        const style = markerStyles[label] || { icon: AlertTriangle, classes: 'bg-gray-500 text-white' };
+        <div className="space-y-3">
+            <h2 className="text-sm text-muted-foreground">Captura de la noticia:</h2>
+            <div className="relative rounded-lg overflow-hidden border bg-gray-200 dark:bg-gray-800 aspect-video flex items-center justify-center">
+                <Image src={response?.metadata?.screenshot_url || "/assets/news-placeholder.png"} alt="Captura de noticia" layout="fill" objectFit="cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div className="absolute bottom-4 left-0 right-0 flex items-center justify-center gap-3 px-4">
+                    {isLoadingVotes ? (
+                        <Badge className="bg-gray-500 text-white text-sm px-4 py-2">Cargando votos...</Badge>
+                    ) : labelEntries.length > 0 ? labelEntries.map(([label, confidence]) => {
+                        const style = markerStyles[label] || { icon: HelpCircle, classes: 'bg-gray-500 text-white' };
                         const Icon = style.icon;
+                        const { percentage, source } = getDisplayPercentage(label, Number(confidence));
+                        
                         return (
-                            <Badge key={label} className={`${style.classes} text-sm px-3 py-1.5 shadow-lg rounded-full`}>
-                                <Icon className="h-4 w-4 mr-2" />
-                                {label} {(Number(confidence) * 100).toFixed(0)}%
+                            <Badge key={label} className={`${style.classes} text-sm px-4 py-2 shadow-lg rounded-full border-2 border-white/50`} title={source === 'human' ? 'Basado en consenso de la comunidad' : 'Confianza de la IA'}>
+                                {source === 'human' && <Users className="h-5 w-5 mr-2" />}
+                                {source === 'ai' && <Icon className="h-5 w-5 mr-2" />}
+                                <span className="font-medium">{label}</span>
+                                <span className="ml-2 font-normal opacity-90">{percentage.toFixed(0)}%</span>
                             </Badge>
                         );
-                    })}
+                    }) : <Badge className="bg-gray-500 text-white">Sin Clasificación</Badge>}
                 </div>
             </div>
-            <div className="flex flex-wrap gap-4 text-sm">
-                <div className="flex items-center gap-2">
-                    <span className="font-semibold">Fuente:</span>
-                    <Badge variant="outline" className="bg-muted hover:bg-muted/80">
-                        {response.metadata?.source || "El Espectador"}
-                        <ExternalLink className="h-3 w-3 ml-2" />
-                    </Badge>
-                </div>
-                <div className="flex items-center gap-2">
-                    <span className="font-semibold">Tema:</span>
-                    <Badge variant="outline" className="bg-muted hover:bg-muted/80">{response.metadata?.theme || "Salud y Medicina"}</Badge>
-                </div>
+            <div className="flex flex-wrap gap-4 text-sm items-center pt-2">
+                {response?.metadata?.source && (
+                    <div className="flex items-center gap-2">
+                        <span className="text-muted-foreground">Fuente:</span>
+                        <a href={response.url} target="_blank" rel="noopener noreferrer">
+                            <Badge variant="outline" className="bg-card hover:bg-accent font-medium">
+                                {response.metadata.source}
+                                <ExternalLink className="h-3 w-3 ml-2" />
+                            </Badge>
+                        </a>
+                    </div>
+                )}
+                {response?.metadata?.theme && (
+                    <div className="flex items-center gap-2">
+                        <span className="text-muted-foreground">Tema:</span>
+                        <Badge variant="outline" className="bg-card hover:bg-accent font-medium">{response.metadata.theme}</Badge>
+                    </div>
+                )}
             </div>
         </div>
     );
@@ -2323,13 +2653,11 @@ interface HeaderProps {
 
 export default function Header(props: HeaderProps) {
   const { stylesConfig } = useConfig();
-  // Correctly read the logo source from the configuration file
-  const logoSrc = stylesConfig?.header?.botilitoLogoSrc || "/assets/botilito-logo-header.png"; // Fallback path
+  const logoSrc = stylesConfig?.header?.botilitoLogoSrc || "/assets/botilito-logo-header.png";
 
   return (
     <header className="bg-card border-b sticky top-0 z-40 px-4 sm:px-6">
       <div className="flex items-center justify-between h-16 max-w-[1920px] mx-auto">
-        
         <div className="flex items-center gap-3">
             <Button variant="ghost" size="icon" className="md:hidden">
               <Menu className="h-6 w-6" />
@@ -2341,6 +2669,7 @@ export default function Header(props: HeaderProps) {
                         src={logoSrc}
                         alt="Botilito Logo"
                         fill
+                        sizes="32px"
                         className="object-contain"
                         priority
                     />
@@ -2349,11 +2678,9 @@ export default function Header(props: HeaderProps) {
             </div>
             <Badge variant="outline" className="border-primary text-primary bg-primary/10">Beta</Badge>
         </div>
-        
         <div className="flex-1 flex justify-center">
             <Navigation activeTab={props.activeTab} onTabChange={props.onTabChange} />
         </div>
-        
         <div className="flex items-center">
           <UserActions 
             onToggleTheme={props.onToggleTheme} 
@@ -2362,7 +2689,6 @@ export default function Header(props: HeaderProps) {
             onTabChange={props.onTabChange}
           />
         </div>
-
       </div>
     </header>
   );
@@ -2507,10 +2833,10 @@ export default function UserActions({ onToggleTheme, theme, onLogout, onTabChang
 -----------------------------
 Found file: ./components/botilito/AppShell.tsx
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useTheme } from "next-themes";
-import { useMessages } from '@/components/MessageProvider';
 import { useAuth } from '@/components/AuthProvider';
+import { useNotifications } from "@/components/NotificationProvider";
 import { Loader2 } from "lucide-react";
 import Header from "./Header";
 import AnalysisView from "./views/AnalysisView";
@@ -2526,78 +2852,120 @@ import { generateContentHash } from "@/lib/utils";
 
 type IngestPayload = { url: string; content_hash?: string; perform_case_inference?: boolean; } | { text: string; content_hash?: string; vector_de_transmision?: string; perform_case_inference?: boolean; };
 const JOBS_STORAGE_KEY = 'botilito-analysis-jobs';
-const POLLING_INTERVAL = 5000;
+const POLLING_INTERVAL = 5000; // 5 seconds
 
 export default function AppShell() {
-    const { messages, isLoading: isLoadingMessages } = useMessages();
     const { theme, setTheme } = useTheme();
     const { signOut, isAuthenticated, session } = useAuth();
     const { toast } = useToast();
+    const { addNotification } = useNotifications();
     const [jobs, setJobs] = useState<Record<string, AnalysisJob>>({});
     const [activeTab, setActiveTab] = useState('analizar');
     const [activeJobId, setActiveJobId] = useState<string | null>(null);
-    const pollingIntervals = useRef<Record<string, NodeJS.Timeout>>({});
+    
+    // Use a ref to track which jobs are currently being polled
+    const currentlyPolling = useRef(new Set<string>());
 
     useEffect(() => {
         try { const saved = localStorage.getItem(JOBS_STORAGE_KEY); if (saved) setJobs(JSON.parse(saved)); } catch (e) { console.warn("Failed to load jobs", e); }
     }, []);
 
     useEffect(() => { if (Object.keys(jobs).length > 0) localStorage.setItem(JOBS_STORAGE_KEY, JSON.stringify(jobs)); }, [jobs]);
-    
+
+    const handleJobUpdate = useCallback((updatedJob: AnalysisJob) => {
+        setJobs(prev => ({...prev, [updatedJob.id]: updatedJob }));
+    }, []);
+
+    // ROBUST POLLING LOGIC
     useEffect(() => {
         if (!session) return;
-        const jobsToPoll = Object.values(jobs).filter(job => (job.status === 'pending' || job.status === 'processing') && job.jobId);
-        jobsToPoll.forEach(job => {
-            if (pollingIntervals.current[job.id]) return;
-            const poll = async () => {
-                if (!job.jobId) return;
-                try {
-                    const statusResponse: JobStatusResponse = await api.ingestion.getStatus(session, job.jobId);
+
+        const jobsToPoll = Object.values(jobs).filter(
+            job => (job.status === 'pending' || job.status === 'processing') && job.jobId
+        );
+
+        // A recursive function for non-overlapping polling
+        const pollJob = async (job: AnalysisJob) => {
+            if (!job.jobId || !currentlyPolling.current.has(job.id)) {
+                // Stop polling if the job ID is gone or if we've been told to stop
+                return;
+            }
+
+            try {
+                const statusResponse: JobStatusResponse = await api.ingestion.getStatus(session, job.jobId);
+                
+                // Double-check if the job is still active before updating
+                if (jobs[job.id] && (jobs[job.id].status === 'pending' || jobs[job.id].status === 'processing')) {
                     if (statusResponse.status === 'completed' || statusResponse.status === 'failed') {
-                        if (pollingIntervals.current[job.id]) { clearInterval(pollingIntervals.current[job.id]); delete pollingIntervals.current[job.id]; }
-                        setJobs(prev => ({ ...prev, [job.id]: { ...prev[job.id], status: statusResponse.status, result: statusResponse.result as FullAnalysisResponse || null, error: statusResponse.error || null, endTime: new Date().toISOString() } }));
-                        if (statusResponse.status === 'completed') { toast({ title: "Análisis completado" }); } 
-                        else { toast({ variant: "destructive", title: "Análisis fallido", description: statusResponse.error || "Error desconocido" }); }
+                        const updatedJob = { ...jobs[job.id], status: statusResponse.status, result: statusResponse.result as FullAnalysisResponse || null, error: statusResponse.error || null, endTime: new Date().toISOString() };
+                        handleJobUpdate(updatedJob);
+                        currentlyPolling.current.delete(job.id); // Stop polling for this job
+                        
+                        const description = `"${updatedJob.payload.content.substring(0, 30)}..."`;
+                        if (statusResponse.status === 'completed') {
+                            toast({ title: "Análisis completado", description });
+                            addNotification(`Análisis completado: ${description}`);
+                        } else {
+                            toast({ variant: "destructive", title: "Análisis fallido", description: statusResponse.error || "Error" });
+                            addNotification(`Error en análisis: ${description}`);
+                        }
+                    } else {
+                        // If still processing, schedule the next poll
+                        setTimeout(() => pollJob(job), POLLING_INTERVAL);
                     }
-                } catch (error) { console.error(`[Poller] Error polling job ${job.id}:`, error); }
-            };
-            poll();
-            pollingIntervals.current[job.id] = setInterval(poll, POLLING_INTERVAL);
+                } else {
+                    // The job state changed from another source, stop polling
+                    currentlyPolling.current.delete(job.id);
+                }
+            } catch (error) {
+                console.error(`[Poller] Error polling job ${job.id}:`, error);
+                currentlyPolling.current.delete(job.id); // Stop polling on network error
+            }
+        };
+
+        jobsToPoll.forEach(job => {
+            if (!currentlyPolling.current.has(job.id)) {
+                currentlyPolling.current.add(job.id);
+                // Start the polling loop for this new job
+                pollJob(job);
+            }
         });
-        return () => { if (!session) { Object.values(pollingIntervals.current).forEach(clearInterval); pollingIntervals.current = {}; } };
-    }, [jobs, session, toast]);
+
+    }, [jobs, session, toast, addNotification, handleJobUpdate]);
+
 
     const handleStartAnalysis = async (data: { type: 'Enlaces' | 'Texto', content: string, transmissionVector?: string, perform_case_inference?: boolean }) => {
+        // ... (This function remains the same) ...
         if (!session) { toast({ variant: "destructive", title: "Error de autenticación" }); return; }
         const contentIdentifier = data.content;
         const contentHash = await generateContentHash(contentIdentifier);
         const existingJob = Object.values(jobs).find(job => job.payload.content_hash === contentHash);
         if (existingJob && existingJob.status === 'completed') {
-            toast({ title: "Análisis existente" });
+            toast({ title: "Análisis existente recuperado" });
             setActiveJobId(existingJob.id);
             setActiveTab('analisis_detallado');
             return;
         }
-        const clientJobId = existingJob ? existingJob.id : crypto.randomUUID();
-        if (existingJob && existingJob.status === 'failed') { toast({ title: "Reintentando análisis" }); }
+        const clientJobId = existingJob?.id || crypto.randomUUID();
         let payload: IngestPayload;
         if (data.type === 'Enlaces') { payload = { url: data.content, perform_case_inference: data.perform_case_inference, content_hash: contentHash }; } 
         else { payload = { text: data.content, vector_de_transmision: data.transmissionVector, perform_case_inference: data.perform_case_inference, content_hash: contentHash }; }
         const clientJobPayload = { ...payload, content: contentIdentifier };
-        setJobs(prev => ({ ...prev, [clientJobId]: { id: clientJobId, payload: clientJobPayload, status: 'pending', result: null, error: null, startTime: new Date().toISOString() } }));
+        const newJobObject: AnalysisJob = { id: clientJobId, payload: clientJobPayload, status: 'pending', result: null, error: null, startTime: new Date().toISOString() };
+        handleJobUpdate(newJobObject);
         setActiveJobId(clientJobId);
         setActiveTab('analisis_detallado');
         try {
             const responseData = await api.ingestion.submit(session, payload);
             if ('job_id' in responseData && responseData.job_id) {
-                setJobs(prev => ({ ...prev, [clientJobId]: { ...prev[clientJobId], status: 'processing', jobId: responseData.job_id } }));
+                handleJobUpdate({ ...newJobObject, status: 'processing', jobId: responseData.job_id });
                 toast({ title: "Análisis iniciado" });
             } else if ('id' in responseData) {
-                setJobs(prev => ({ ...prev, [clientJobId]: { ...prev[clientJobId], status: 'completed', result: responseData as FullAnalysisResponse, endTime: new Date().toISOString() } }));
+                handleJobUpdate({ ...newJobObject, status: 'completed', result: responseData as FullAnalysisResponse, endTime: new Date().toISOString() });
                 toast({ title: "Análisis recuperado de la caché" });
             } else { throw new Error("Respuesta inesperada de la API."); }
         } catch (e: any) {
-            setJobs(prev => ({ ...prev, [clientJobId]: { ...prev[clientJobId], status: 'failed', error: e.message } }));
+            handleJobUpdate({ ...newJobObject, status: 'failed', error: e.message });
             toast({ variant: "destructive", title: "Error al iniciar análisis", description: e.message });
         }
     };
@@ -2608,6 +2976,7 @@ export default function AppShell() {
     const renderCurrentView = () => {
         switch (activeTab) {
             case 'analizar': return <AnalysisView onStartAnalysis={handleStartAnalysis} />;
+            // Pass the handleJobUpdate function down so the detail view can notify the parent if it stops polling
             case 'analisis_detallado': return <AnalysisDetailView job={activeJob} onNewAnalysis={() => handleTabChange('analizar')} />;
             case 'dashboard': return <DashboardView />;
             case 'humanVerification': return <HumanVerificationPage />;
@@ -2617,29 +2986,394 @@ export default function AppShell() {
         }
     };
     
-    if (isLoadingMessages) {
-        return <div className="flex items-center justify-center min-h-screen"><Loader2 className="h-8 w-8 animate-spin" /></div>;
-    }
-
     return (
       <div className="flex flex-col min-h-screen bg-background">
-          <Header 
-              activeTab={activeTab} 
-              onTabChange={handleTabChange} 
-              onLogout={signOut} 
-              theme={theme}
-              onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-          />
-          <main className="flex-1 bg-muted">
-              {renderCurrentView()}
-          </main>
+          <Header activeTab={activeTab} onTabChange={handleTabChange} onLogout={signOut} theme={theme} onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}/>
+          <main className="flex-1 bg-muted">{renderCurrentView()}</main>
       </div>
-  );
+    );
 }
 -----------------------------
 Found file: ./components/botilito/HumanVerificationPage.tsx
 "use client";
-export function HumanVerificationPage() { return <div className="p-4"><h1 className="text-xl">Human Verification</h1></div>; }
+import React, { useState, useEffect, useCallback } from 'react';
+import { useMessages } from '@/components/MessageProvider';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Textarea } from '@/components/ui/textarea';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
+import { useVerificationData, VerificationCase } from '@/hooks/useVerificationData';
+import { CLASSIFICATION_LABELS } from '@/lib/classification';
+import { useVoteTracker } from '@/components/VoteTrackerProvider';
+import { api } from '@/lib/apiService';
+import { useAuth } from '@/components/AuthProvider';
+import { useToast } from '@/hooks/use-toast';
+import { 
+    AlertTriangle, Users, ArrowLeft, Filter, Search, Layers, 
+    MessageSquare, Send, Target, Microscope, FileText, Image as ImageIcon, Video, Mic, Link2, Calendar, UserCheck, Sparkles, Tag, Shield, Bot, Newspaper, Stethoscope
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
+import Image from "next/image";
+import BotilitoRobot from '@/components/BotilitoRobot';
+
+// ============================================================================
+// SUB-COMPONENT: CaseRowItem (Defined BEFORE it is used)
+// ============================================================================
+const CaseRowItem: React.FC<{ caseData: VerificationCase; onSelect: () => void; isHighlighted?: boolean; }> = ({ caseData, onSelect, isHighlighted }) => {
+    const getTypeIcon = (type: string) => {
+        switch (type) {
+            case 'text': case 'url': return <FileText className="h-5 w-5 text-muted-foreground" />;
+            case 'image': return <ImageIcon className="h-5 w-5 text-muted-foreground" />;
+            case 'video': return <Video className="h-5 w-5 text-muted-foreground" />;
+            case 'audio': return <Mic className="h-5 w-5 text-muted-foreground" />;
+            default: return <FileText className="h-5 w-5 text-muted-foreground" />;
+        }
+    };
+    const getPriorityBadge = (priority: string) => {
+        if (priority === 'high') return <Badge className="bg-red-500 hover:bg-red-600 text-white rounded-md px-3 py-1 text-xs">Alta Prioridad</Badge>;
+        if (priority === 'medium') return <Badge className="bg-yellow-400 hover:bg-yellow-500 text-black rounded-md px-3 py-1 text-xs">Prioridad Media</Badge>;
+        return <Badge variant="secondary" className="rounded-md px-3 py-1 text-xs">Baja Prioridad</Badge>;
+    };
+    const timeAgo = (date: string) => {
+        if (!date) return '';
+        const seconds = Math.floor((new Date().getTime() - new Date(date).getTime()) / 1000);
+        if (seconds < 60) return 'hace segundos';
+        const minutes = Math.floor(seconds / 60);
+        if (minutes < 60) return `hace ${minutes}m`;
+        const hours = Math.floor(minutes / 60);
+        if (hours < 24) return `hace ${hours}h`;
+        const days = Math.floor(hours / 24);
+        return `hace ${days}d`;
+    };
+
+    const humanConsensusLabels = caseData.human_consensus_labels || [];
+    const aiLabels = caseData.ai_labels || [];
+    const commonLabels = aiLabels.filter(label => humanConsensusLabels.includes(label));
+    const totalUniqueLabels = new Set([...aiLabels, ...humanConsensusLabels]).size;
+    const coincidencePercentage = totalUniqueLabels > 0 ? (commonLabels.length / totalUniqueLabels) * 100 : 0;
+
+    return (
+        <div 
+            className={cn("p-4 border-b last:border-b-0 cursor-pointer transition-colors duration-200 hover:bg-yellow-100 dark:hover:bg-yellow-900/20", isHighlighted && "bg-yellow-100/50 dark:bg-yellow-900/10")}
+            onClick={onSelect}
+        >
+             <div className="flex flex-col space-y-3">
+                <div className="flex justify-between items-start gap-4">
+                    <div className="flex items-start gap-3 flex-1 min-w-0">
+                        {getTypeIcon(caseData.type)}
+                        <div className="flex-1 min-w-0">
+                            <h3 className="font-medium leading-tight">{caseData.title}</h3>
+                            <div className="text-xs text-muted-foreground mt-1 flex items-center gap-4 flex-wrap">
+                                <span className="flex items-center gap-1.5"><Calendar className="h-3 w-3" /> {new Date(caseData.submittedAt).toLocaleString('es-CO', {dateStyle: 'short', timeStyle: 'short'})} ({timeAgo(caseData.submittedAt)})</span>
+                                <span className="flex items-center gap-1.5"><UserCheck className="h-3 w-3" /> Reportado por: {caseData.submittedBy}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {getPriorityBadge(caseData.priority)}
+                </div>
+                <div className="pl-8 space-y-2 text-sm">
+                     <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold w-40 flex-shrink-0">Consenso Humano + IA:</span>
+                        {caseData.votes_count > 0 ?
+                            <Badge className={coincidencePercentage >= 50 ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}>{coincidencePercentage.toFixed(0)}% coincidencia</Badge>
+                            : <Badge variant="outline">Sin datos de consenso</Badge>
+                        }
+                    </div>
+                     <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold w-40 flex-shrink-0">Diagnóstico desinfodémico:</span>
+                        <div className="flex flex-wrap gap-1">
+                            {humanConsensusLabels.length > 0 
+                                ? humanConsensusLabels.map(l => <Badge key={l} variant="secondary" className="text-xs">{l}</Badge>)
+                                : (aiLabels.length > 0 
+                                    ? aiLabels.map(l => <Badge key={l} variant="outline" className="text-xs">{l}</Badge>)
+                                    : <Badge variant="outline">Pendiente</Badge>)
+                            }
+                        </div>
+                    </div>
+                </div>
+                {caseData.url && !caseData.url.startsWith('text://') && (
+                    <div className="pl-8 flex items-center gap-2 text-xs text-blue-600 hover:underline">
+                        <Link2 className="h-3 w-3" />
+                        <a href={caseData.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="truncate">{caseData.url}</a>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
+// ============================================================================
+// SUB-COMPONENTS for VerificationDetailView
+// ============================================================================
+const CaseDetailHeader: React.FC<{ caseData: VerificationCase }> = ({ caseData }) => (
+    <Card className="p-4 bg-card">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+            <div className="flex items-center gap-3">
+                <div className="p-2 bg-yellow-100 dark:bg-yellow-900/20 rounded-lg"><Shield className="h-5 w-5 text-yellow-600"/></div>
+                <div>
+                    <p className="text-muted-foreground text-xs">Código del Caso</p>
+                    <p className="font-medium font-mono">{caseData.id}</p>
+                </div>
+            </div>
+            <div className="flex items-center gap-3">
+                <div className="p-2 bg-red-100 dark:bg-red-900/20 rounded-lg"><AlertTriangle className="h-5 w-5 text-red-600"/></div>
+                <div>
+                    <p className="text-muted-foreground text-xs">Prioridad</p>
+                    <div>{caseData.priority === 'high' ? <Badge variant="destructive">Alta Prioridad</Badge> : <Badge>Prioridad Media</Badge>}</div>
+                </div>
+            </div>
+            <div className="flex items-center gap-3">
+                <div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg"><UserCheck className="h-5 w-5 text-blue-600"/></div>
+                <div>
+                    <p className="text-muted-foreground text-xs">Reportado por</p>
+                    <p className="font-medium">{caseData.submittedBy}</p>
+                </div>
+            </div>
+            <div className="flex items-center gap-3">
+                <div className="p-2 bg-green-100 dark:bg-green-900/20 rounded-lg"><Calendar className="h-5 w-5 text-green-600"/></div>
+                <div>
+                    <p className="text-muted-foreground text-xs">Fecha de reporte</p>
+                    <p className="font-medium">{new Date(caseData.submittedAt).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+                </div>
+            </div>
+        </div>
+    </Card>
+);
+
+const ContentSnapshot: React.FC<{ doc: any }> = ({ doc }) => (
+    <div>
+        <Label className="text-xs text-muted-foreground">Captura de la noticia:</Label>
+        <div className="mt-1 relative rounded-lg overflow-hidden border bg-gray-200 dark:bg-gray-800 aspect-video flex items-center justify-center">
+            <Image 
+                src={doc.metadata?.screenshot_url || doc.url || "/assets/news-placeholder.png"} 
+                alt="Captura de la noticia" 
+                fill 
+                style={{ objectFit: 'cover' }} 
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" 
+                unoptimized={!!doc.url && !doc.url.startsWith('/')}
+            />
+        </div>
+        <div className="flex flex-wrap gap-4 text-sm items-center pt-2">
+            {doc.metadata?.source && (
+                <div className="flex items-center gap-2">
+                    <span className="text-muted-foreground">Fuente:</span>
+                    <a href={doc.url} target="_blank" rel="noopener noreferrer">
+                        <Badge variant="outline" className="bg-card hover:bg-accent font-medium">
+                            {doc.metadata.source}
+                            <Link2 className="h-3 w-3 ml-2" />
+                        </Badge>
+                    </a>
+                </div>
+            )}
+            {doc.metadata?.theme && (
+                <div className="flex items-center gap-2">
+                    <span className="text-muted-foreground">Tema:</span>
+                    <Badge variant="outline" className="bg-card hover:bg-accent font-medium">{doc.metadata.theme}</Badge>
+                </div>
+            )}
+        </div>
+    </div>
+);
+
+const AIAnalysisSection: React.FC<{ doc: any }> = ({ doc }) => (
+     <Card className="bg-secondary/60 dark:bg-card/50">
+        <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Bot className="h-4 w-4 text-primary"/>Análisis de Botilito (IA)</CardTitle></CardHeader>
+        <CardContent className="space-y-4">
+            {doc.title && <div><Label className="text-xs">Titular de la noticia:</Label><p className="p-3 bg-card rounded-md mt-1">{doc.title}</p></div>}
+            {doc.summary && <div><Label className="text-xs">Contenido analizado:</Label><p className="text-sm mt-1 text-muted-foreground">{doc.summary}</p></div>}
+            <div><Label className="text-xs">Evaluación epidemiológica:</Label><p className="text-sm mt-1 text-muted-foreground italic">{doc.metadata?.epidemiological_evaluation || "Análisis epidemiológico no disponible en este caso."}</p></div>
+        </CardContent>
+    </Card>
+);
+
+const VerificationDetailView: React.FC<{ caseData: VerificationCase; onBack: () => void }> = ({ caseData, onBack }) => {
+    const { session } = useAuth();
+    const { toast } = useToast();
+    const { trackNewVote } = useVoteTracker();
+    const [details, setDetails] = useState<any>(null);
+    const [isLoadingDetails, setIsLoadingDetails] = useState(true);
+    const [detailsError, setDetailsError] = useState<string | null>(null);
+    const [selectedLabels, setSelectedLabels] = useState<string[]>([]);
+    const [notes, setNotes] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    useEffect(() => {
+        const fetchDetails = async () => {
+            if (!session || !caseData.id) { setIsLoadingDetails(false); return; }
+            setIsLoadingDetails(true);
+            setDetailsError(null);
+            try {
+                const caseDetails = await api.vector.getCaseDetails(session, caseData.id);
+                setDetails(caseDetails);
+                if (caseDetails.userVote?.classification) {
+                    setSelectedLabels(caseDetails.userVote.classification.split(','));
+                }
+            } catch (error: any) {
+                setDetailsError(error.message || "No se pudieron cargar los detalles del caso.");
+            } finally {
+                setIsLoadingDetails(false);
+            }
+        };
+        fetchDetails();
+    }, [caseData.id, session]);
+    
+    const toggleLabel = (labelId: string) => setSelectedLabels(prev => prev.includes(labelId) ? prev.filter(id => id !== labelId) : [...prev, labelId]);
+    const handleSubmit = async () => {
+        if (!session || selectedLabels.length === 0) {
+            toast({ variant: 'destructive', title: 'Error', description: 'Debes seleccionar al menos una clasificación.' });
+            return;
+        }
+        setIsSubmitting(true);
+        try {
+            for (const label of selectedLabels) {
+                const payload = { case_id: caseData.id, classification: label, reason: notes };
+                const { job_id } = await api.voting.submit(session, payload);
+                if (job_id) trackNewVote(caseData.id, job_id);
+            }
+            toast({ title: 'Diagnóstico enviado', description: 'Tu verificación ha sido registrada.' });
+            onBack();
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Error al enviar', description: error.message });
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    const mainDoc = details?.documents?.[0] || caseData;
+
+    return (
+        <div className="animate-in fade-in space-y-6">
+            <Button variant="outline" size="sm" onClick={onBack} className="w-fit"><ArrowLeft className="h-4 w-4 mr-2" />Volver al listado</Button>
+            
+            <CaseDetailHeader caseData={caseData} />
+            
+            {isLoadingDetails ? (
+                <Skeleton className="h-96 w-full" />
+            ) : detailsError ? (
+                <Alert variant="destructive"><AlertTriangle className="h-4 w-4"/><AlertTitle>Error</AlertTitle><AlertDescription>{detailsError}</AlertDescription></Alert>
+            ) : (
+                <>
+                    <ContentSnapshot doc={mainDoc} />
+                    <AIAnalysisSection doc={mainDoc} />
+                </>
+            )}
+
+            <Card>
+                <CardHeader>
+                    <CardTitle className="text-base flex items-center gap-2"><Users className="h-4 w-4 text-primary"/>Tu Diagnóstico</CardTitle>
+                    <CardDescription>Selecciona los marcadores que apliquen, justifica tu diagnóstico y envía tu verificación.</CardDescription>
+                </CardHeader>
+                <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {CLASSIFICATION_LABELS.map((labelInfo) => (
+                        <div key={labelInfo.id} onClick={() => toggleLabel(labelInfo.label)} className={cn("p-4 border rounded-lg cursor-pointer transition-all flex items-start gap-4", selectedLabels.includes(labelInfo.label) ? "bg-primary/30 border-primary" : "hover:bg-muted")}>
+                            <Checkbox checked={selectedLabels.includes(labelInfo.label)} className="mt-1 flex-shrink-0" />
+                            <div className="flex-1">
+                                <h5 className="font-medium flex items-center gap-2"><labelInfo.icon className="h-4 w-4"/>{labelInfo.label}</h5>
+                                {labelInfo.description && <p className="text-xs text-muted-foreground">{labelInfo.description}</p>}
+                            </div>
+                        </div>
+                    ))}
+                </CardContent>
+                 <CardFooter className="flex-col items-start gap-4 p-6 border-t">
+                     <Label htmlFor="notes" className="font-medium">Notas y Fuentes (Opcional)</Label>
+                     <Textarea id="notes" placeholder="Agrega observaciones, enlaces a fuentes de verificación..." value={notes} onChange={e=>setNotes(e.target.value)} rows={3} />
+                     <Button onClick={handleSubmit} disabled={isSubmitting||selectedLabels.length===0} className="ml-auto"><Send className="mr-2 h-4 w-4" />Enviar Diagnóstico</Button>
+                </CardFooter>
+            </Card>
+        </div>
+    );
+};
+
+// ============================================================================
+// Main Page Component
+// ============================================================================
+export function HumanVerificationPage() {
+    const { messages } = useMessages();
+    const { cases, isLoading, error } = useVerificationData();
+    const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
+    const [currentPage, setCurrentPage] = useState(1);
+    const casesPerPage = 10;
+    const totalPages = Math.ceil(cases.length / casesPerPage);
+    const paginatedCases = cases.slice((currentPage - 1) * casesPerPage, currentPage * casesPerPage);
+    const selectedCaseData = cases.find(c => c.id === selectedCaseId);
+    
+    const bannerMessages = messages.humanVerification || {};
+
+    return (
+        <div className="container mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+            <Card className="bg-primary/20 border-primary/30 p-4 flex items-center gap-4 rounded-xl">
+                <div className="relative w-20 h-20 flex-shrink-0">
+                  <Image src="/assets/botilito_analisis.png" alt="Botilito" fill className="object-contain" sizes="80px" />
+                </div>
+                <div>
+                    <h2 className="font-semibold text-lg">{bannerMessages.bannerTitle || '¡Ey parcero! Acá están los casos que necesitan ojo humano 👀'}</h2>
+                    <p className="text-sm text-muted-foreground">{bannerMessages.bannerSubtitle || 'Ya hice mi tarea con la IA, pero ahora necesito que vos y tus colegas hagan el diagnóstico fino.'}</p>
+                </div>
+            </Card>
+            {isLoading ? (
+                 <Card><CardContent className="p-6 space-y-4">{[...Array(3)].map((_, i) => <Skeleton key={i} className="h-[180px] w-full" />)}</CardContent></Card>
+            ) : error ? (
+                <Alert variant="destructive"><AlertTriangle className="h-4 w-4"/><AlertTitle>Error al cargar casos</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>
+            ) : selectedCaseData ? (
+                <VerificationDetailView caseData={selectedCaseData} onBack={() => setSelectedCaseId(null)} />
+            ) : (
+                <Card className="overflow-hidden">
+                    <CardHeader className="bg-card">
+                        <CardTitle className="flex items-center justify-between">
+                            <div className='flex items-center gap-3'><Layers className="h-5 w-5 text-muted-foreground"/>Listado de Casos</div>
+                            <Badge variant="secondary">{cases.length} casos activos</Badge>
+                        </CardTitle>
+                        <CardDescription>Casos bajo análisis epidemiológico que requieren diagnóstico especializado.</CardDescription>
+                        <div className="flex space-x-2 pt-2">
+                            <div className="relative flex-1">
+                                <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                                <Input placeholder="Buscar por título o contenido..." className="pl-10 bg-muted" />
+                            </div>
+                            <Button variant="outline"><Filter className="h-4 w-4 mr-2" />Todos los casos</Button>
+                        </div>
+                    </CardHeader>
+                    <CardContent className="p-0">
+                        <div className="divide-y divide-border">
+                        {paginatedCases.length > 0 ? (
+                            paginatedCases.map((caseData) => (
+                                <CaseRowItem 
+                                    key={caseData.id} 
+                                    caseData={caseData} 
+                                    onSelect={() => setSelectedCaseId(caseData.id)}
+                                />
+                            ))
+                        ) : (
+                            <div className="text-center p-8 text-muted-foreground border-t">No hay casos pendientes de verificación.</div>
+                        )}
+                        </div>
+                    </CardContent>
+                    {totalPages > 1 && (
+                        <CardFooter className="justify-between bg-muted/50 py-4">
+                            <p className="text-sm text-muted-foreground">Mostrando {paginatedCases.length} de {cases.length} casos</p>
+                            <Pagination>
+                                <PaginationContent>
+                                    <PaginationItem><PaginationPrevious href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(p => Math.max(1, p-1)); }} /></PaginationItem>
+                                    {[...Array(totalPages)].map((_, i) => (
+                                        <PaginationItem key={i}>
+                                            <PaginationLink href="#" isActive={currentPage === i+1} onClick={(e) => { e.preventDefault(); setCurrentPage(i+1); }}>{i+1}</PaginationLink>
+                                        </PaginationItem>
+                                    ))}
+                                    <PaginationItem><PaginationNext href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(p => Math.min(totalPages, p+1)); }} /></PaginationItem>
+                                </PaginationContent>
+                            </Pagination>
+                        </CardFooter>
+                    )}
+                </Card>
+            )}
+        </div>
+    );
+}
 -----------------------------
 Found file: ./components/botilito/AnalysisResultDisplay.tsx
 "use client";
@@ -2732,34 +3466,106 @@ export default function AnalysisResultDisplay({ response, onOpenVoteModal, showV
 -----------------------------
 Found file: ./components/botilito/views/ResultsPage.tsx
 "use client";
+import { useState, useEffect } from 'react';
 import type { FullAnalysisResponse } from "@/types/botilito";
+import { useAuth } from '@/components/AuthProvider';
+import { api } from '@/lib/apiService';
+
 import { ResultsBanner } from '../results/ResultsBanner';
 import { DiagnosisHeader } from '../results/DiagnosisHeader';
 import { ContentSnapshot } from '../results/ContentSnapshot';
 import { AnalysisSection } from '../results/AnalysisSection';
+import { Button } from "@/components/ui/button";
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AlertCircle } from 'lucide-react';
 
 interface ResultsPageProps {
   response: FullAnalysisResponse;
 }
 
+type VoteData = {
+    classification: string;
+    [key: string]: any;
+};
+
+type ConsensusData = {
+    [label: string]: number;
+};
+
 export default function ResultsPage({ response }: ResultsPageProps) {
-    const displayResponse = {
-        ...response,
-        title: response.title || "Descubren nueva vacuna experimental que promete curar todas las enfermedades en 24 horas",
-        summary: response.summary || "Científicos de una universidad desconocida afirman haber desarrollado una vacuna revolucionaria...",
-        created_at: response.created_at || new Date().toISOString(),
-        metadata: {
-            ...response.metadata,
-            classification_labels: response.metadata?.classification_labels || { 'Falso': 0.94, 'Sensacionalista': 0.78, 'Manipulado': 0.85 },
+    const { session } = useAuth();
+    const [humanConsensus, setHumanConsensus] = useState<ConsensusData | null>(null);
+    const [isLoadingVotes, setIsLoadingVotes] = useState<boolean>(true);
+    const [voteError, setVoteError] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!response?.case_study?.case_id || !session) {
+            setIsLoadingVotes(false);
+            return;
         }
-    };
+
+        const fetchVoteData = async () => {
+            setIsLoadingVotes(true);
+            setVoteError(null);
+            try {
+                const { resultados: votes } = await api.crud.search(session, {
+                    nombreTabla: 'case_votes',
+                    criteriosBusqueda: { case_id: response.case_study.case_id }
+                });
+
+                if (votes && Array.isArray(votes) && votes.length > 0) {
+                    const totalVotes = votes.length;
+                    const voteCounts = votes.reduce((acc: { [key: string]: number }, vote: VoteData) => {
+                        acc[vote.classification] = (acc[vote.classification] || 0) + 1;
+                        return acc;
+                    }, {});
+
+                    const consensusPercentages = Object.entries(voteCounts).reduce((acc: ConsensusData, [label, count]) => {
+                        acc[label] = (count / totalVotes) * 100;
+                        return acc;
+                    }, {});
+                    setHumanConsensus(consensusPercentages);
+                } else {
+                    setHumanConsensus({}); // No votes found
+                }
+            } catch (error: any) {
+                console.error("Error fetching vote data:", error);
+                setVoteError("No se pudieron cargar los datos de votación de la comunidad.");
+            } finally {
+                setIsLoadingVotes(false);
+            }
+        };
+
+        fetchVoteData();
+    }, [response?.case_study?.case_id, session]);
+
+    if (!response) {
+        return (
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Error</AlertTitle>
+              <AlertDescription>No se han proporcionado datos de análisis para mostrar.</AlertDescription>
+            </Alert>
+        );
+    }
+
     return (
         <div className="container mx-auto max-w-4xl py-8 px-4 space-y-6">
             <ResultsBanner />
-            <div className="bg-card p-6 md:p-8 rounded-2xl shadow-sm border space-y-8">
-                <DiagnosisHeader response={displayResponse} />
-                <ContentSnapshot response={displayResponse} />
-                <AnalysisSection response={displayResponse} />
+            <div className="bg-card p-6 md:p-8 rounded-2xl shadow-lg border space-y-8">
+                <DiagnosisHeader response={response} />
+                <ContentSnapshot 
+                    response={response} 
+                    humanConsensusData={humanConsensus}
+                    isLoadingVotes={isLoadingVotes}
+                />
+                <AnalysisSection response={response} />
+            </div>
+            <div className="text-center">
+                 <Button className="bg-primary text-primary-foreground font-bold hover:bg-primary/90 text-base py-3 px-6 h-auto">
+                    Quiero reportar otro contenido!
+                </Button>
             </div>
         </div>
     );
@@ -2849,7 +3655,7 @@ export default function AnalysisView({ onStartAnalysis }: AnalysisViewProps) {
     { name: 'Enlaces', icon: LinkIcon }, { name: 'Texto', icon: FileText }, { name: 'Imágenes', icon: ImageIcon }, { name: 'Videos', icon: Video }, { name: 'Audios', icon: AudioIcon },
   ];
   
-  const robotImageSrc = stylesConfig?.analysisView?.robotImageSrc || "/assets/body_come_on_1.png";
+  const robotImageSrc = stylesConfig?.analysisView?.robotImageSrc || "/assets/botilito_analisis.png";
   const isUrlDetected = urlRegex.test(universalInput);
 
   return (
@@ -2864,7 +3670,7 @@ export default function AnalysisView({ onStartAnalysis }: AnalysisViewProps) {
           <div className="bg-secondary rounded-2xl p-6 md:p-8 space-y-6">
             <div className="bg-primary/50 border-2 border-primary rounded-xl p-4 flex flex-col md:flex-row items-center gap-4">
               <div className="relative w-24 h-24 flex-shrink-0">
-                <Image src={robotImageSrc} alt="Botilito" fill className="object-contain" priority />
+                <Image src={robotImageSrc} alt="Botilito" fill className="object-contain" priority sizes="96px" />
               </div>
               <div className="flex-1 text-center md:text-left">
                 <h3 className="font-bold text-black mb-2">
@@ -2960,13 +3766,13 @@ interface AnalysisDetailViewProps {
   onNewAnalysis: () => void;
 }
 
+// This component is now simple again. It just displays the state passed via props.
 export default function AnalysisDetailView({ job, onNewAnalysis }: AnalysisDetailViewProps) {
   if (!job) {
     return (
       <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-8">
         <div className="w-48 h-auto"><BotilitoRobot status="idle" /></div>
-        <p className="mt-4 font-semibold">Selecciona un análisis del historial</p>
-        <p className="text-sm">o inicia uno nuevo para ver los detalles aquí.</p>
+        <p className="mt-4 font-semibold">Inicia un análisis para ver los detalles aquí.</p>
       </div>
     );
   }
@@ -3112,6 +3918,76 @@ Found file: ./components/botilito/MapaInfodemicoPage.tsx
 "use client";
 export function MapaInfodemicoPage() { return <div className="p-4"><h1 className="text-xl">Mapa Desinfodémico</h1></div>; }
 -----------------------------
+Found file: ./components/ClassificationProvider.tsx
+"use client";
+import React, { createContext, useContext, useMemo, ReactNode, useCallback } from 'react';
+import { HelpCircle } from 'lucide-react'; 
+import { CLASSIFICATION_LABELS, LABEL_BY_ID, LABEL_BY_INDEX, type ClassificationLabel } from '@/lib/classification';
+
+export interface ResolvedLabel extends ClassificationLabel {
+  confidence: number;
+}
+
+interface ClassificationContextType {
+  labels: ClassificationLabel[];
+  resolveLabels: (apiLabels: Record<string, number>) => ResolvedLabel[];
+}
+
+const ClassificationContext = createContext<ClassificationContextType | undefined>(undefined);
+
+export const ClassificationProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const resolveLabels = useCallback((apiLabels: Record<string, number>): ResolvedLabel[] => {
+    if (!apiLabels) return [];
+
+    return Object.entries(apiLabels).map(([key, confidence]) => {
+      let labelInfo: ClassificationLabel | undefined;
+      
+      const keyAsNumber = parseInt(key, 10);
+      if (!isNaN(keyAsNumber) && LABEL_BY_INDEX[keyAsNumber]) {
+        labelInfo = LABEL_BY_INDEX[keyAsNumber];
+      } else if (LABEL_BY_ID[key]) {
+        labelInfo = LABEL_BY_ID[key];
+      }
+
+      if (labelInfo) {
+        return {
+          ...labelInfo,
+          confidence: confidence * 100,
+        };
+      }
+      
+      // Fallback for any unknown labels from the backend
+      return {
+        id: key,
+        index: -1,
+        label: key,
+        icon: HelpCircle,
+        colorClasses: 'bg-gray-500 text-white',
+        confidence: confidence * 100,
+      } as ResolvedLabel;
+    }).sort((a, b) => b.confidence - a.confidence);
+  }, []);
+  
+  const value = useMemo(() => ({
+    labels: CLASSIFICATION_LABELS,
+    resolveLabels,
+  }), [resolveLabels]);
+
+  return (
+    <ClassificationContext.Provider value={value}>
+      {children}
+    </ClassificationContext.Provider>
+  );
+};
+
+export const useClassification = (): ClassificationContextType => {
+  const context = useContext(ClassificationContext);
+  if (context === undefined) {
+    throw new Error("useClassification must be used within a ClassificationProvider");
+  }
+  return context;
+};
+-----------------------------
 Found file: ./components/BotilitoRobot.tsx
 "use client";
 import React from 'react';
@@ -3126,222 +4002,131 @@ interface BotilitoRobotProps {
   isStatic?: boolean;
 }
 
+// Sub-components for different facial expressions
 const FaceIdle = () => {
-  const [eyeState, setEyeState] = React.useState(0);
-  React.useEffect(() => { const interval = setInterval(() => setEyeState(prev => (prev + 1) % 3), 3000); return () => clearInterval(interval); }, []);
-  return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center pt-6">
-      {eyeState === 0 && (<div className="flex gap-3 mb-2 animate-blink"><div className="w-4 h-4 bg-white rounded-full" /><div className="w-4 h-4 bg-white rounded-full" /></div>)}
-      {eyeState === 1 && (<div className="flex gap-3 mb-2 animate-blink"><div className="w-5 h-3 bg-white rounded-full" /><div className="w-5 h-3 bg-white rounded-full" /></div>)}
-      {eyeState === 2 && (<div className="flex gap-3 mb-2 animate-blink"><div className="w-3 h-5 bg-white rounded-full" /><div className="w-3 h-5 bg-white rounded-full" /></div>)}
-      <svg width="24" height="12" viewBox="0 0 24 12" className="mt-1"><path d="M 3 3 Q 12 10 21 3" stroke="white" strokeWidth="2.5" fill="none" strokeLinecap="round"/></svg>
-    </div>
-  );
+    const [eyeState, setEyeState] = React.useState(0);
+    React.useEffect(() => {
+        const interval = setInterval(() => setEyeState(s => (s + 1) % 3), 3000);
+        return () => clearInterval(interval);
+    }, []);
+    return (
+        <div className="absolute inset-0 flex flex-col items-center justify-center pt-6">
+            {eyeState === 0 && <div className="flex gap-3 mb-2 animate-blink"><div className="w-4 h-4 bg-white rounded-full"/><div className="w-4 h-4 bg-white rounded-full"/></div>}
+            {eyeState === 1 && <div className="flex gap-3 mb-2 animate-blink"><div className="w-5 h-3 bg-white rounded-full"/><div className="w-5 h-3 bg-white rounded-full"/></div>}
+            {eyeState === 2 && <div className="flex gap-3 mb-2 animate-blink"><div className="w-3 h-5 bg-white rounded-full"/><div className="w-3 h-5 bg-white rounded-full"/></div>}
+            <svg width="24" height="12" viewBox="0 0 24 12" className="mt-1"><path d="M 3 3 Q 12 10 21 3" stroke="white" strokeWidth="2.5" fill="none" strokeLinecap="round"/></svg>
+        </div>
+    );
 };
 const FaceProcessing = () => {
-  const [eyeState, setEyeState] = React.useState(0);
-  React.useEffect(() => { const interval = setInterval(() => setEyeState(prev => (prev + 1) % 3), 2500); return () => clearInterval(interval); }, []);
-  return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center pt-6">
-      {eyeState === 0 && (<div className="flex gap-2 mb-2"><div className="w-2.5 h-2.5 bg-white rounded-full animate-dots-blink" style={{ animationDelay: '0s' }} /><div className="w-2.5 h-2.5 bg-white rounded-full animate-dots-blink" style={{ animationDelay: '0.2s' }} /><div className="w-2.5 h-2.5 bg-white rounded-full animate-dots-blink" style={{ animationDelay: '0.4s' }} /></div>)}
-      {eyeState === 1 && (<div className="flex gap-3 mb-2 animate-blink"><div className="w-1 h-4 bg-white rounded-full" /><div className="w-1 h-4 bg-white rounded-full" /></div>)}
-      {eyeState === 2 && (<div className="flex gap-3 mb-2"><svg width="16" height="8" viewBox="0 0 16 8"><circle cx="8" cy="4" r="3" fill="white" className="animate-spin-slow" /></svg><svg width="16" height="8" viewBox="0 0 16 8"><circle cx="8" cy="4" r="3" fill="white" className="animate-spin-slow" /></svg></div>)}
-      <div className="w-6 h-0.5 bg-white rounded mt-2" />
-    </div>
-  );
+    const [eyeState, setEyeState] = React.useState(0);
+    React.useEffect(() => {
+        const interval = setInterval(() => setEyeState(s => (s + 1) % 3), 2500);
+        return () => clearInterval(interval);
+    }, []);
+    return (
+        <div className="absolute inset-0 flex flex-col items-center justify-center pt-6">
+            {eyeState === 0 && <div className="flex gap-2 mb-2"><div className="w-2.5 h-2.5 bg-white rounded-full animate-dots-blink" style={{animationDelay:"0s"}}/><div className="w-2.5 h-2.5 bg-white rounded-full animate-dots-blink" style={{animationDelay:".2s"}}/><div className="w-2.5 h-2.5 bg-white rounded-full animate-dots-blink" style={{animationDelay:".4s"}}/></div>}
+            {eyeState === 1 && <div className="flex gap-3 mb-2 animate-blink"><div className="w-1 h-4 bg-white rounded-full"/><div className="w-1 h-4 bg-white rounded-full"/></div>}
+            {eyeState === 2 && <div className="flex gap-3 mb-2"><svg width="16" height="8" viewBox="0 0 16 8"><circle cx="8" cy="4" r="3" fill="white" className="animate-spin-slow"/></svg><svg width="16" height="8" viewBox="0 0 16 8"><circle cx="8" cy="4" r="3" fill="white" className="animate-spin-slow"/></svg></div>}
+            <div className="w-6 h-0.5 bg-white rounded mt-2"/>
+        </div>
+    );
 };
 const FaceSuccess = () => {
-  const [eyeState, setEyeState] = React.useState(0);
-  React.useEffect(() => { const interval = setInterval(() => setEyeState(prev => (prev + 1) % 3), 2000); return () => clearInterval(interval); }, []);
-  return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center pt-6 animate-glow">
-      {eyeState === 0 && (<div className="flex gap-3 mb-2"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="white" className="animate-pulse" /><circle cx="8" cy="8" r="3" fill="black" /></svg><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="white" className="animate-pulse" /><circle cx="8" cy="8" r="3" fill="black" /></svg></div>)}
-      {eyeState === 1 && (<div className="flex gap-3 mb-2"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="white" /></svg><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="white" /></svg></div>)}
-      {eyeState === 2 && (<div className="flex gap-3 mb-2 animate-blink"><svg width="16" height="10" viewBox="0 0 16 10"><path d="M 2 8 Q 8 2 14 8" stroke="white" strokeWidth="3" fill="none" strokeLinecap="round"/></svg><svg width="16" height="10" viewBox="0 0 16 10"><path d="M 2 8 Q 8 2 14 8" stroke="white" strokeWidth="3" fill="none" strokeLinecap="round"/></svg></div>)}
-      <svg width="28" height="14" viewBox="0 0 28 14" className="mt-1"><path d="M 3 3 Q 14 12 25 3" stroke="white" strokeWidth="2.5" fill="none" strokeLinecap="round"/></svg>
-    </div>
-  );
+    const [eyeState, setEyeState] = React.useState(0);
+    React.useEffect(() => {
+        const interval = setInterval(() => setEyeState(s => (s + 1) % 3), 2000);
+        return () => clearInterval(interval);
+    }, []);
+    return (
+        <div className="absolute inset-0 flex flex-col items-center justify-center pt-6 animate-glow">
+            {eyeState === 0 && <div className="flex gap-3 mb-2"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="white" className="animate-pulse"/><circle cx="8" cy="8" r="3" fill="black"/></svg><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="white" className="animate-pulse"/><circle cx="8" cy="8" r="3" fill="black"/></svg></div>}
+            {eyeState === 1 && <div className="flex gap-3 mb-2"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="white"/></svg><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="white"/></svg></div>}
+            {eyeState === 2 && <div className="flex gap-3 mb-2 animate-blink"><svg width="16" height="10" viewBox="0 0 16 10"><path d="M 2 8 Q 8 2 14 8" stroke="white" strokeWidth="3" fill="none" strokeLinecap="round"/></svg><svg width="16" height="10" viewBox="0 0 16 10"><path d="M 2 8 Q 8 2 14 8" stroke="white" strokeWidth="3" fill="none" strokeLinecap="round"/></svg></div>}
+            <svg width="28" height="14" viewBox="0 0 28 14" className="mt-1"><path d="M 3 3 Q 14 12 25 3" stroke="white" strokeWidth="2.5" fill="none" strokeLinecap="round"/></svg>
+        </div>
+    );
 };
 const FaceError = () => {
-  const [eyeState, setEyeState] = React.useState(0);
-  React.useEffect(() => { const interval = setInterval(() => setEyeState(prev => (prev + 1) % 3), 1500); return () => clearInterval(interval); }, []);
-  return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center pt-6 animate-shake">
-      {eyeState === 0 && (<div className="flex gap-3 mb-2 animate-blink"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M 2 2 L 14 14 M 14 2 L 2 14" stroke="white" strokeWidth="2.5" strokeLinecap="round"/></svg><svg width="16" height="16" viewBox="0 0 16 16"><path d="M 2 2 L 14 14 M 14 2 L 2 14" stroke="white" strokeWidth="2.5" strokeLinecap="round"/></svg></div>)}
-      {eyeState === 1 && (<div className="flex gap-3 mb-2"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M 14 2 L 2 10" stroke="white" strokeWidth="3" strokeLinecap="round"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M 2 2 L 14 10" stroke="white" strokeWidth="3" strokeLinecap="round"/></svg></div>)}
-      {eyeState === 2 && (<div className="flex gap-3 mb-2"><div className="w-1.5 h-4 bg-white" /><div className="w-1.5 h-4 bg-white" /></div>)}
-      <svg width="24" height="12" viewBox="0 0 24 12" className="mt-1"><path d="M 3 9 Q 12 3 21 9" stroke="white" strokeWidth="2.5" fill="none" strokeLinecap="round"/></svg>
-    </div>
-  );
+    const [eyeState, setEyeState] = React.useState(0);
+    React.useEffect(() => {
+        const interval = setInterval(() => setEyeState(s => (s + 1) % 3), 1500);
+        return () => clearInterval(interval);
+    }, []);
+    return (
+        <div className="absolute inset-0 flex flex-col items-center justify-center pt-6 animate-shake">
+            {eyeState === 0 && <div className="flex gap-3 mb-2 animate-blink"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M 2 2 L 14 14 M 14 2 L 2 14" stroke="white" strokeWidth="2.5" strokeLinecap="round"/></svg><svg width="16" height="16" viewBox="0 0 16 16"><path d="M 2 2 L 14 14 M 14 2 L 2 14" stroke="white" strokeWidth="2.5" strokeLinecap="round"/></svg></div>}
+            {eyeState === 1 && <div className="flex gap-3 mb-2"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M 14 2 L 2 10" stroke="white" strokeWidth="3" strokeLinecap="round"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M 2 2 L 14 10" stroke="white" strokeWidth="3" strokeLinecap="round"/></svg></div>}
+            {eyeState === 2 && <div className="flex gap-3 mb-2"><div className="w-1.5 h-4 bg-white"/><div className="w-1.5 h-4 bg-white"/></div>}
+            <svg width="24" height="12" viewBox="0 0 24 12" className="mt-1"><path d="M 3 9 Q 12 3 21 9" stroke="white" strokeWidth="2.5" fill="none" strokeLinecap="round"/></svg>
+        </div>
+    );
 };
 const FaceFacepalm = () => {
-  const [eyeState, setEyeState] = React.useState(0);
-  React.useEffect(() => { const interval = setInterval(() => setEyeState(prev => (prev + 1) % 3), 3500); return () => clearInterval(interval); }, []);
-  return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center pt-6">
-      {eyeState === 0 && (<div className="flex gap-3 mb-2 animate-blink-slow"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M 2 8 Q 8 2 14 8" stroke="white" strokeWidth="2" fill="none" strokeLinecap="round"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M 2 8 Q 8 2 14 8" stroke="white" strokeWidth="2" fill="none" strokeLinecap="round"/></svg></div>)}
-      {eyeState === 1 && (<div className="flex gap-3 mb-2"><div className="w-5 h-1 bg-white rounded-full" /><div className="w-5 h-1 bg-white rounded-full" /></div>)}
-      {eyeState === 2 && (<div className="flex gap-3 mb-2 animate-blink-slow"><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="2" fill="white" /></svg><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="2" fill="white" /></svg></div>)}
-      <svg width="20" height="12" viewBox="0 0 20 12" className="mt-1"><path d="M 3 8 Q 10 3 17 8" stroke="white" strokeWidth="2" fill="none" strokeLinecap="round"/></svg>
-    </div>
-  );
+    const [eyeState, setEyeState] = React.useState(0);
+    React.useEffect(() => {
+        const interval = setInterval(() => setEyeState(s => (s + 1) % 3), 3500);
+        return () => clearInterval(interval);
+    }, []);
+    return (
+        <div className="absolute inset-0 flex flex-col items-center justify-center pt-6">
+            {eyeState === 0 && <div className="flex gap-3 mb-2 animate-blink-slow"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M 2 8 Q 8 2 14 8" stroke="white" strokeWidth="2" fill="none" strokeLinecap="round"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M 2 8 Q 8 2 14 8" stroke="white" strokeWidth="2" fill="none" strokeLinecap="round"/></svg></div>}
+            {eyeState === 1 && <div className="flex gap-3 mb-2"><div className="w-5 h-1 bg-white rounded-full"/><div className="w-5 h-1 bg-white rounded-full"/></div>}
+            {eyeState === 2 && <div className="flex gap-3 mb-2 animate-blink-slow"><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="2" fill="white"/></svg><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="2" fill="white"/></svg></div>}
+            <svg width="20" height="12" viewBox="0 0 20 12" className="mt-1"><path d="M 3 8 Q 10 3 17 8" stroke="white" strokeWidth="2" fill="none" strokeLinecap="round"/></svg>
+        </div>
+    );
 };
-const getFaceComponent = (status: RobotStatus) => {
-  switch (status) { case 'processing': return <FaceProcessing />; case 'success': return <FaceSuccess />; case 'error': return <FaceError />; case 'facepalm': return <FaceFacepalm />; default: return <FaceIdle />; }
-};
-const getHeadTilt = (status: RobotStatus) => {
-  const tiltMap = { idle: 'animate-head-bob', processing: 'animate-head-tilt-curious', success: 'animate-head-bounce', error: 'animate-head-shake', facepalm: 'animate-head-tilt-sad' };
-  return tiltMap[status] || tiltMap.idle;
-};
-const getBodyImage = (status: RobotStatus) => {
-  const bodyMap = { idle: '/assets/body_come_on_1.png', processing: '/assets/body_wait.png', success: '/assets/body_come_on_2.png', error: '/assets/body_come_on_1.png', facepalm: '/assets/body_wait.png' };
-  return bodyMap[status] || bodyMap.idle;
-};
+
+
 const BotilitoRobot = ({ status = 'idle', className, isStatic = false }: BotilitoRobotProps) => {
+    const faceComponent = {
+        processing: <FaceProcessing />,
+        success: <FaceSuccess />,
+        error: <FaceError />,
+        facepalm: <FaceFacepalm />,
+        idle: <FaceIdle />,
+    }[status];
+
+    const headTiltClass = {
+        idle: "animate-head-bob",
+        processing: "animate-head-tilt-curious",
+        success: "animate-head-bounce",
+        error: "animate-head-shake",
+        facepalm: "animate-head-tilt-sad",
+    }[status];
+
+    const bodyImage = {
+        idle: "/assets/body_come_on_1.png",
+        processing: "/assets/body_wait.png",
+        success: "/assets/body_come_on_2.png",
+        error: "/assets/body_come_on_1.png",
+        facepalm: "/assets/body_wait.png",
+    }[status];
+
+    const bodyAnimationClass = {
+        idle: "animate-wave-body",
+        processing: "animate-wave-body",
+        success: "animate-float",
+    }[status] || "";
+
   return (
     <div className={cn("relative inline-block", className)}>
-      <style>{`
-        @keyframes blink { 0%, 90%, 100% { opacity: 1; } 95% { opacity: 0.2; } }
-        @keyframes blink-slow { 0%, 85%, 100% { opacity: 1; } 90% { opacity: 0.3; } }
-        @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        @keyframes head-bob { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-4px) rotate(0deg); } }
-        @keyframes head-tilt-curious { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-        @keyframes head-bounce { 0%, 100% { transform: translateY(0px) scale(1); } 50% { transform: translateY(-8px) scale(1.05); } }
-        @keyframes head-shake { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
-        @keyframes head-tilt-sad { 0%, 100% { transform: rotate(0deg) translateY(0px); } 50% { transform: rotate(-8deg) translateY(2px); } }
-        @keyframes wave-body { 0%, 100% { transform: translateY(0px) rotate(0deg); } 25% { transform: translateY(-3px) rotate(-1deg); } 75% { transform: translateY(-3px) rotate(1deg); } }
-        @keyframes glow-pulse { 0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 200, 0, 0.6)); } 50% { filter: drop-shadow(0 0 20px rgba(255, 200, 0, 0.9)); } }
-        @keyframes float-up-down { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
-        @keyframes shake { 0%, 100% { transform: translateX(0px); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
-        .animate-blink { animation: blink 4s ease-in-out infinite; } .animate-blink-slow { animation: blink-slow 5s ease-in-out infinite; } .animate-spin-slow { animation: spin-slow 2s linear infinite; } .animate-head-bob { animation: head-bob 3s ease-in-out infinite; } .animate-head-tilt-curious { animation: head-tilt-curious 2s ease-in-out infinite; } .animate-head-bounce { animation: head-bounce 1.5s ease-in-out infinite; } .animate-head-shake { animation: head-shake 0.5s ease-in-out infinite; } .animate-head-tilt-sad { animation: head-tilt-sad 3s ease-in-out infinite; } .animate-wave-body { animation: wave-body 3s ease-in-out infinite; } .animate-glow { animation: glow-pulse 2s ease-in-out infinite; } .animate-float { animation: float-up-down 3s ease-in-out infinite; } .animate-shake { animation: shake 0.5s ease-in-out infinite; }
-      `}</style>
+      <style>{`@keyframes blink{0%,90%,100%{opacity:1}95%{opacity:.2}} @keyframes blink-slow{0%,85%,100%{opacity:1}90%{opacity:.3}} @keyframes spin-slow{from{transform:rotate(0)}to{transform:rotate(360deg)}} @keyframes head-bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(0)}} @keyframes head-tilt-curious{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}} @keyframes head-bounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.05)}} @keyframes head-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}} @keyframes head-tilt-sad{0%,100%{transform:rotate(0) translateY(0)}50%{transform:rotate(-8deg) translateY(2px)}} @keyframes wave-body{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-3px) rotate(-1deg)}75%{transform:translateY(-3px) rotate(1deg)}} @keyframes glow-pulse{0%,100%{filter:drop-shadow(0 0 8px #ffc80099)}50%{filter:drop-shadow(0 0 20px #ffc800e6)}} @keyframes float-up-down{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}} @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}} .animate-blink{animation:blink 4s ease-in-out infinite} .animate-blink-slow{animation:blink-slow 5s ease-in-out infinite} .animate-spin-slow{animation:spin-slow 2s linear infinite} .animate-head-bob{animation:head-bob 3s ease-in-out infinite} .animate-head-tilt-curious{animation:head-tilt-curious 2s ease-in-out infinite} .animate-head-bounce{animation:head-bounce 1.5s ease-in-out infinite} .animate-head-shake{animation:head-shake .5s ease-in-out infinite} .animate-head-tilt-sad{animation:head-tilt-sad 3s ease-in-out infinite} .animate-wave-body{animation:wave-body 3s ease-in-out infinite} .animate-glow{animation:glow-pulse 2s ease-in-out infinite} .animate-float{animation:float-up-down 3s ease-in-out infinite} .animate-shake{animation:shake .5s ease-in-out infinite}`}</style>
       <div className="relative flex flex-col items-center">
-        <div className={cn("relative z-20", !isStatic && getHeadTilt(status))}>
-          <Image src="/assets/blank_face.png" alt="Robot Head" width={100} height={130} className="relative" priority />
-          {getFaceComponent(status)}
+        <div className={cn("relative z-20 w-[100px] h-[130px]", !isStatic && headTiltClass)}>
+          <Image src="/assets/blank_face.png" alt="Robot Head" fill sizes="100px" className="relative" priority />
+          {faceComponent}
         </div>
-        <div className={cn("relative -mt-[52px]", !isStatic && status === 'idle' && "animate-wave-body", !isStatic && status === 'success' && "animate-float", !isStatic && status === 'processing' && "animate-wave-body")}>
-          <Image src={getBodyImage(status)} alt="Robot Body" width={160} height={180} className="relative" priority />
+        <div className={cn("relative -mt-[52px] w-[160px] h-[180px]", !isStatic && bodyAnimationClass)}>
+          <Image src={bodyImage} alt="Robot Body" fill sizes="160px" className="relative" priority />
         </div>
       </div>
     </div>
   );
 };
 export default BotilitoRobot;
------------------------------
-Found file: ./be/CRUD.ts
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-const urlSupabase = Deno.env.get('SUPABASE_URL');
-const claveSupabaseServicio = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-
-if (!urlSupabase || !claveSupabaseServicio) {
-  console.error("FATAL: Missing Supabase environment variables.");
-}
-
-const supabaseAdmin = createClient(urlSupabase!, claveSupabaseServicio!);
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization, apikey, x-client-info",
-};
-
-function createErrorResponse(message: string, status: number) {
-  return new Response(JSON.stringify({ error: message }), {
-    status: status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
-  });
-}
-
-async function verifyToken(token: string | null) {
-  if (!token) return { idUsuario: null, rol: 'anon', error: null };
-  try {
-    const { data: { user }, error } = await supabaseAdmin.auth.getUser(token);
-    if (error || !user) return { idUsuario: null, rol: 'anon', error: "Invalid token." };
-    
-    // Check for admin role first
-    const { data: admin, error: adminError } = await supabaseAdmin.from('admins').select('email').eq('email', user.email).maybeSingle();
-    if (admin) {
-        return { idUsuario: user.id, rol: 'admin', error: null };
-    }
-
-    // Fallback to user profile role
-    const { data: perfil, error: profileError } = await supabaseAdmin.from('perfiles_usuario').select('rol').eq('id', user.id).maybeSingle();
-    if (profileError) {
-      console.error('Error fetching user profile role:', profileError);
-    }
-    return { idUsuario: user.id, rol: perfil?.rol || 'autenticado_sin_perfil', error: null };
-  } catch (e) {
-    return { idUsuario: null, rol: 'anon', error: "Token verification failed." };
-  }
-}
-
-const handlers = {
-  async manejarBusqueda(documento: any, authUsuario: any) {
-    const { nombreTabla, criteriosBusqueda } = documento;
-    if (!nombreTabla) return createErrorResponse("'nombreTabla' is required.", 400);
-
-    const { data: permissions, error: permError } = await supabaseAdmin.from('permisos_roles').select('permisos').eq('rol', authUsuario.rol).single();
-    if (permError || !permissions) return createErrorResponse("Permission check failed.", 500);
-    
-    const rule = permissions.permisos[nombreTabla];
-    if (!rule || !rule.acciones?.includes('leer')) return createErrorResponse("Access denied.", 403);
-    
-    let query = supabaseAdmin.from(nombreTabla).select('*');
-    let finalCriteria = (typeof criteriosBusqueda === 'object' && !Array.isArray(criteriosBusqueda) && criteriosBusqueda !== null) ? { ...criteriosBusqueda } : {};
-    
-    if (rule.acceso === 'propio' && authUsuario.idUsuario) {
-      if (!rule.columna_propietario) return createErrorResponse("Permission configuration error.", 500);
-      finalCriteria[rule.columna_propietario] = authUsuario.idUsuario;
-    }
-
-    if (typeof criteriosBusqueda === 'string') {
-      query = query.eq('id', criteriosBusqueda);
-    } else {
-      query = query.match(finalCriteria);
-    }
-    
-    const { data, error } = await query;
-    if (error) return createErrorResponse(`Search on table '${nombreTabla}' failed: ${error.message}`, 500);
-    
-    return new Response(JSON.stringify({ resultados: data || [] }), {
-      status: 200,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  },
-};
-
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
-
-  try {
-    const url = new URL(req.url);
-    const route = url.pathname.replace('/functions/v1/CRUD', '');
-
-    const token = req.headers.get('Authorization')?.replace('Bearer ', '');
-    const authUser = await verifyToken(token);
-    if (authUser.error && token) {
-      return createErrorResponse(authUser.error, 401);
-    }
-
-    let document = null;
-    if (req.method === 'POST') {
-      const body = await req.json();
-      document = body.documento || body;
-    }
-    
-    if (route.endsWith('/buscar')) {
-      return await handlers.manejarBusqueda(document, authUser);
-    }
-
-    return createErrorResponse("Route not found.", 404);
-  } catch (err) {
-    return createErrorResponse(err.message, 500);
-  }
-});
 -----------------------------
 Found file: ./tsconfig.json
 {
@@ -3390,7 +4175,7 @@ Found file: ./package.json
   "version": "1.0.0",
   "private": true,
   "scripts": {
- "dev": "next dev --experimental-https --experimental-https-key \"/etc/letsencrypt/live/botilito2.lordalexand.dev/privkey.pem\" --experimental-https-cert \"/etc/letsencrypt/live/botilito2.lordalexand.dev/fullchain.pem\"",
+    "dev": "next dev --experimental-https --experimental-https-key \"/etc/letsencrypt/live/botilito2.lordalexand.dev/privkey.pem\" --experimental-https-cert \"/etc/letsencrypt/live/botilito2.lordalexand.dev/fullchain.pem\"",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"
@@ -3425,6 +4210,7 @@ Found file: ./package.json
     "@radix-ui/react-toggle-group": "^1.1.0",
     "@radix-ui/react-tooltip": "^1.1.1",
     "@supabase/auth-helpers-nextjs": "^0.10.0",
+    "@supabase/supabase-js": "^2.75.1",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
     "cmdk": "^1.0.0",
@@ -3433,11 +4219,11 @@ Found file: ./package.json
     "geist": "^1.3.0",
     "input-otp": "^1.2.4",
     "lucide-react": "^0.395.0",
-    "next": "14.2.4",
+    "next": "^15.5.6",
     "next-themes": "^0.3.0",
-    "react": "^18",
+    "react": "^19.2.0",
     "react-day-picker": "^8.10.1",
-    "react-dom": "^18",
+    "react-dom": "^19.2.0",
     "react-hook-form": "^7.52.0",
     "react-resizable-panels": "^2.0.19",
     "recharts": "^2.12.7",
@@ -3452,13 +4238,120 @@ Found file: ./package.json
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
+    "autoprefixer": "^10.4.19",
     "eslint": "^8",
     "eslint-config-next": "14.2.4",
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
-    "autoprefixer": "^10.4.19",
     "typescript": "^5"
   }
+}
+-----------------------------
+Found file: ./hooks/useVerificationData.ts
+"use client";
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { api } from '@/lib/apiService';
+import { useAuth } from '@/components/AuthProvider';
+import { useClassification } from '@/components/ClassificationProvider'; 
+
+export type VerificationCase = {
+    id: string;
+    title: string;
+    priority: 'high' | 'medium' | 'low';
+    ai_labels: string[]; // This should be an array of strings
+    human_consensus_labels: string[];
+    votes_count: number;
+    summary?: string;
+    submittedAt: string;
+    submittedBy: string;
+    url?: string;
+    type: 'text' | 'image' | 'video' | 'audio' | 'url';
+};
+
+const POLLING_INTERVAL_MS = 3000;
+const MAX_POLLS = 10;
+
+export function useVerificationData() {
+    const { session } = useAuth();
+    const { resolveLabels } = useClassification(); 
+    const [cases, setCases] = useState<VerificationCase[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+    
+    const isFetching = useRef(false);
+
+    const fetchData = useCallback(async () => {
+        if (isFetching.current || !session) {
+            return;
+        }
+
+        isFetching.current = true;
+        setIsLoading(true);
+        setError(null);
+
+        try {
+            const { job_id: jobId } = await api.vector.getSummaryJob(session);
+            if (!jobId) throw new Error("Failed to initiate summary job.");
+            
+            let pollCount = 0;
+            const poll = async (): Promise<any> => {
+                if (pollCount >= MAX_POLLS) throw new Error("Data retrieval timed out.");
+                pollCount++;
+                const status = await api.vector.getStatus(session, jobId);
+                if (status.status === 'completed') return status.result;
+                if (status.status === 'failed') throw new Error(status.error || "Summary job failed.");
+                await new Promise(resolve => setTimeout(resolve, POLLING_INTERVAL_MS));
+                return poll();
+            };
+
+            const jobResult = await poll();
+
+            if (!jobResult || !jobResult.recent_cases) {
+                setCases([]);
+                return;
+            }
+
+            const rawCases = jobResult.recent_cases;
+
+            // This mapping is now corrected to provide the right data structure.
+            const mappedCases = rawCases.map((c: any, i: number) => {
+                const resolvedAiLabels = resolveLabels(c.diagnostic_labels || {});
+                
+                return {
+                    id: c.id,
+                    title: c.title || 'Caso sin título',
+                    summary: c.summary,
+                    priority: c.priority || (i % 2 === 0 ? 'high' : 'medium'), 
+                    // --- FIX IS HERE: Map to a simple string array ---
+                    ai_labels: resolvedAiLabels.map(l => l.label), 
+                    human_consensus_labels: c.consensus?.final_labels || [],
+                    // Votes are now correctly fetched as part of the summary job
+                    votes_count: c.human_votes_count || 0,
+                    submittedAt: c.created_at || new Date().toISOString(),
+                    submittedBy: `usuario_${c.id.substring(0, 4)}`,
+                    url: c.url,
+                    type: c.submission_type?.toLowerCase() || 'text'
+                };
+            });
+
+            setCases(mappedCases as VerificationCase[]);
+        } catch (err: any) {
+            console.error("Error in useVerificationData:", err);
+            setError(err.message || 'Failed to fetch verification cases.');
+        } finally {
+            setIsLoading(false);
+            isFetching.current = false;
+        }
+    }, [session, resolveLabels]);
+
+    useEffect(() => {
+        // Trigger fetch only when a session is available.
+        if (session) {
+            fetchData();
+        }
+    }, [session, fetchData]);
+
+    return { cases, isLoading, error, refresh: fetchData };
 }
 -----------------------------
 Found file: ./hooks/useSummaryData.ts

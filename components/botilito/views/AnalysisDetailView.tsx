@@ -10,13 +10,13 @@ interface AnalysisDetailViewProps {
   onNewAnalysis: () => void;
 }
 
+// This component is now simple again. It just displays the state passed via props.
 export default function AnalysisDetailView({ job, onNewAnalysis }: AnalysisDetailViewProps) {
   if (!job) {
     return (
       <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-8">
         <div className="w-48 h-auto"><BotilitoRobot status="idle" /></div>
-        <p className="mt-4 font-semibold">Selecciona un análisis del historial</p>
-        <p className="text-sm">o inicia uno nuevo para ver los detalles aquí.</p>
+        <p className="mt-4 font-semibold">Inicia un análisis para ver los detalles aquí.</p>
       </div>
     );
   }

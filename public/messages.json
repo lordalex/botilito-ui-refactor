@@ -22,5 +22,9 @@
       "switch_prompt": "¿No eres miembro?",
       "switch_link": "Regístrate ahora"
     }
+  },
+  "humanVerification": {
+    "bannerTitle": "¡Ey parcero! Acá están los casos que necesitan ojo humano 👀",
+    "bannerSubtitle": "Ya hice mi tarea con la IA, pero ahora necesito que vos y tus colegas hagan el diagnóstico fino. ¡Entre todos le paramos bolas a la desinformación! 💪"
   }
 }

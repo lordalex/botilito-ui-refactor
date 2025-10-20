@@ -77,7 +77,7 @@ export default function AnalysisView({ onStartAnalysis }: AnalysisViewProps) {
     { name: 'Enlaces', icon: LinkIcon }, { name: 'Texto', icon: FileText }, { name: 'Imágenes', icon: ImageIcon }, { name: 'Videos', icon: Video }, { name: 'Audios', icon: AudioIcon },
   ];
   
-  const robotImageSrc = stylesConfig?.analysisView?.robotImageSrc || "/assets/body_come_on_1.png";
+  const robotImageSrc = stylesConfig?.analysisView?.robotImageSrc || "/assets/botilito_analisis.png";
   const isUrlDetected = urlRegex.test(universalInput);
 
   return (
@@ -92,7 +92,7 @@ export default function AnalysisView({ onStartAnalysis }: AnalysisViewProps) {
           <div className="bg-secondary rounded-2xl p-6 md:p-8 space-y-6">
             <div className="bg-primary/50 border-2 border-primary rounded-xl p-4 flex flex-col md:flex-row items-center gap-4">
               <div className="relative w-24 h-24 flex-shrink-0">
-                <Image src={robotImageSrc} alt="Botilito" fill className="object-contain" priority />
+                <Image src={robotImageSrc} alt="Botilito" fill className="object-contain" priority sizes="96px" />
               </div>
               <div className="flex-1 text-center md:text-left">
                 <h3 className="font-bold text-black mb-2">
